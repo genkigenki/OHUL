@@ -5,3 +5,7 @@ Du bist Einhornpfleger im Ostheimer Einhornland: Ist auf der Einhornstraße alle
 Ist etwas komisch, dreh um! Schaffst du 8 Weiden hintereinander?
 
 Spielen: einfach `index.html` im Browser öffnen – keine Abhängigkeiten, alle Sounds werden im Browser erzeugt.
+
+**Online spielen:** https://genkigenki.github.io/ostheimunicorns/
+
+![QR-Code](qr-plakat.png)
