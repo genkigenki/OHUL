@@ -32,6 +32,8 @@
   @keyframes pukeb{0%,20%{opacity:0}35%,80%{opacity:1}100%{opacity:0}}
   .heye{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
   @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+  .scarf{animation:flap .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:100% 50%}
+  @keyframes flap{to{transform:rotate(-7deg) scaleX(1.08)}}
   .heart{animation:heartUp 1.3s ease-out forwards}
   @keyframes heartUp{to{transform:translateY(-70px);opacity:0}}
 
@@ -98,6 +100,7 @@
     <linearGradient id="gHorn" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#fff6b8"/><stop offset="1" stop-color="#f2bf2c"/>
     </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6b0" stop-opacity=".9"/><stop offset="1" stop-color="#fff6b0" stop-opacity="0"/></linearGradient>
     <radialGradient id="lglow">
       <stop offset="0" stop-color="#fff2a8" stop-opacity=".9"/><stop offset="1" stop-color="#fff2a8" stop-opacity="0"/>
     </radialGradient>
@@ -257,29 +260,40 @@ function miniUni(stage, scale, x, y) {
 }
 
 /* ================= Spieler (Einhornpfleger) ================= */
-function playerSVG() {
-  const leg = id => `<g id="${id}"><rect x="-6" y="-46" width="12" height="44" rx="5" fill="#2c467a"/><rect x="-8" y="-7" width="19" height="9" rx="4" fill="#5a3b22"/></g>`;
+function playerSVG(stage = 0) {
+  const beam = [0, .08, .3, .5, .6][Math.min(stage, 4)];
+  const leg = id => `<g id="${id}"><rect x="-6" y="-46" width="12" height="42" rx="5" fill="#2b3550"/><path d="M-8,-8 h17 q6,0 6,6 v3 h-23z" fill="#fff" stroke="#ccc" stroke-width="1"/><path d="M-4,-6 l10,0" stroke="#ff4fa3" stroke-width="2.5"/></g>`;
+  const rb = ['#ff5d5d','#ffa64d','#ffe14d','#6cd66c','#4daaff','#b67bff'];
+  let scarf = '', stripe = '';
+  rb.forEach((c, i) => {
+    scarf += `<path d="M-4,${-101+i*2} q-18,-6 -30,2 t-26,-2" stroke="${c}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+    stripe += `<rect x="-17" y="${-86+i*2.4}" width="34" height="2.4" fill="${c}"/>`;
+  });
   return `<g id="player"><ellipse cx="0" cy="2" rx="28" ry="6" fill="#0003"/><g id="pbody"><g id="pflip">
+    <path class="beam" d="M40,-80 L330,-170 L330,10 Z" fill="url(#beam)" opacity="${beam}"/>
+    <g class="scarf">${scarf}</g>
+    <rect x="-30" y="-102" width="16" height="36" rx="6" fill="#ff7ab8" stroke="#c94f8c" stroke-width="2"/>
+    <path d="M-24,-102 L-20,-118 L-17,-102Z" fill="#ff8a2a"/><path d="M-20,-118 l-3,-6 M-20,-118 l3,-6" stroke="#3a9a3a" stroke-width="2"/>
     ${leg('legB')}
-    <rect x="-10" y="-94" width="10" height="34" rx="5" fill="#ffd166" transform="rotate(12 -5 -92)"/>
+    <rect x="-9" y="-96" width="11" height="34" rx="5" fill="#3a2d5c" transform="rotate(14 -4 -94)"/>
     ${leg('legF')}
-    <rect x="-17" y="-100" width="34" height="42" rx="12" fill="#ffd166"/>
-    <rect x="-19" y="-70" width="38" height="28" rx="9" fill="#3f73d6"/>
-    <rect x="-12" y="-88" width="24" height="22" rx="5" fill="#3f73d6"/>
-    <path d="M-12,-86 L-15,-99 M12,-86 L15,-99" stroke="#3f73d6" stroke-width="4"/>
-    <path d="M-4,-80 c0,-3 4,-3 4,0 c0,-3 4,-3 4,0 c0,3 -4,5 -4,7 c0,-2 -4,-4 -4,-7z" fill="#ff8fc8"/>
-    <circle cx="2" cy="-116" r="17" fill="#ffd9b8"/>
-    <path d="M-15,-116 Q-14,-108 -10,-105 L-12,-118Z" fill="#7a4a2a"/>
-    <path d="M-16,-119 Q2,-142 20,-119 Z" fill="#2fa36b"/>
-    <path d="M14,-122 L33,-118 L14,-116Z" fill="#23885a"/>
-    <path d="M1,-135 L5,-150 L8,-134Z" fill="url(#gHorn)" stroke="#d9a520" stroke-width="1"/>
-    <circle cx="10" cy="-116" r="2.3" fill="#2a1a10"/>
-    <ellipse cx="13" cy="-109" rx="3.5" ry="2" fill="#ff9c9c" opacity=".7"/>
-    <path d="M6,-106 Q10,-103 14,-107" stroke="#7a3a2a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-    <rect x="6" y="-96" width="10" height="34" rx="5" fill="#ffd166" transform="rotate(-18 11 -94)"/>
-    <path d="M14,-66 L34,-66 L31,-42 L17,-42 Z" fill="#a9bed3" stroke="#6d8296" stroke-width="2"/>
-    <path d="M15,-66 Q24,-82 33,-66" stroke="#6d8296" stroke-width="2" fill="none"/>
-    <path d="M22,-66 L26,-82 L29,-66Z" fill="#ff8a2a"/><path d="M26,-82 l-3,-6 M26,-82 l3,-6" stroke="#3a9a3a" stroke-width="2"/>
+    <rect x="-18" y="-102" width="36" height="58" rx="12" fill="#3a2d5c"/>
+    ${stripe}
+    <path d="M-2,-62 l3,-9 l3,9z" fill="url(#gHorn)"/>
+    <rect x="-18" y="-50" width="36" height="8" rx="4" fill="#2b2147"/>
+    <circle cx="2" cy="-118" r="17" fill="#ffd9b8"/>
+    <path d="M-15,-122 l-8,2 l6,-7 l-6,-3 l9,-1 Z" fill="#6a3a1a"/>
+    <path d="M-15,-120 Q1,-145 19,-121 Z" fill="#ff4fa3"/>
+    <path d="M-13,-124 L-34,-121 L-13,-118 Z" fill="#d62f86"/>
+    <circle cx="2" cy="-135" r="2.2" fill="#d62f86"/>
+    <path d="M0,-137 L4,-153 L8,-136Z" fill="url(#gHorn)" stroke="#d9a520" stroke-width="1"/>
+    <path d="M3,-121 h17 l-1,6 q-1,4 -7,3 l-2,-4 l-2,4 q-5,1 -5,-3 z" fill="#111"/>
+    <path d="M6,-119 l4,0" stroke="#7ad7ff" stroke-width="1.6"/><path d="M15,-119 l3,0" stroke="#7ad7ff" stroke-width="1.6"/>
+    <path d="M-6,-120 h9" stroke="#111" stroke-width="2"/>
+    <path d="M8,-106 Q13,-103 17,-108" stroke="#7a3a2a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <rect x="4" y="-98" width="11" height="30" rx="5" fill="#3a2d5c" transform="rotate(-62 9 -96)"/>
+    <circle cx="33" cy="-82" r="5" fill="#ffd9b8"/>
+    <rect x="26" y="-88" width="14" height="9" rx="3" fill="#444"/><rect x="38" y="-90" width="5" height="13" rx="2" fill="#666"/><rect x="42" y="-88" width="2" height="9" fill="#fff6b0"/>
   </g></g></g>`;
 }
 
@@ -366,7 +380,7 @@ function build(stage, a, k) {
   }
   if (a === 'extra') s += uniG(3, EXTRA_X, GROUND, stage, {vomit: stage >= 4});
   s += `</g><g id="eaters"></g>`;
-  s += playerSVG();
+  s += playerSVG(stage);
   // Blumen + Vordergrund
   s += `<rect x="-50" y="577" width="${W+100}" height="60" fill="${P.grassF}"/>`;
   for (let i = 0, x = 40; x < W; x += 85, i++) {
@@ -624,7 +638,7 @@ function showEnd(won) {
     card.classList.add('dark');
     box.innerHTML = `<div class="unirow"><svg viewBox="-110 -200 260 210" width="120">${uniSVG(3)}</svg><svg viewBox="-110 -200 260 210" width="120">${uniSVG(3, {glow:1})}</svg><svg viewBox="-110 -200 260 210" width="120">${uniSVG(3)}</svg></div>
       <h1>Aufgefuttert! 🍽️</h1><h2>Die Ostheimer Einhörner hatten zu großen Hunger...</h2>
-      <p style="font-size:18px">Von dir ist nur noch die Pflegermütze übrig. Die Einhörner nuckeln zufrieden und machen ein Bäuerchen.<br><br><b>Tipp:</b> Schau dir den Pflegeplan genau an. Und wenn <i>irgendetwas</i> komisch ist: umdrehen!</p>
+      <p style="font-size:18px">Von dir sind nur noch die Sonnenbrille und die Kappe übrig. Die Einhörner nuckeln zufrieden und machen ein Bäuerchen.<br><br><b>Tipp:</b> Schau dir den Pflegeplan genau an. Und wenn <i>irgendetwas</i> komisch ist: umdrehen!</p>
       <button class="go" id="againBtn">Nochmal wagen 🦄</button>`;
   }
   card.classList.remove('hidden');
