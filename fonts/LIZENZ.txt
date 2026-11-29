@@ -1,0 +1,3 @@
+Schriften: Griffy, Creepster, Nosifer (Google Fonts)
+Lizenz: SIL Open Font License 1.1 - https://openfontlicense.org
+Lokal eingebunden, damit keine Verbindung zu Google noetig ist.

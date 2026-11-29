@@ -7,8 +7,14 @@
 <meta name="description" content="Ein gruselig-süßes Einhorn-Spiel für mutige Kinder. Bist du ein guter Einhornpfleger im Ostheimer Einhornland?">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦄</text></svg>">
 <style>
+  @font-face{font-family:'Griffy';src:url(fonts/Griffy.woff2) format('woff2');font-display:swap}
+  @font-face{font-family:'Creepster';src:url(fonts/Creepster.woff2) format('woff2');font-display:swap}
+  @font-face{font-family:'Nosifer';src:url(fonts/Nosifer.woff2) format('woff2');font-display:swap}
+  :root{--font:"Comic Sans MS","Chalkboard SE","Trebuchet MS",system-ui,sans-serif}
+  body[data-st="2"]{--font:'Griffy',"Comic Sans MS",cursive}
+  body[data-st="3"],body[data-st="4"]{--font:'Creepster',"Comic Sans MS",cursive}
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;overflow:hidden;background:#120d1a;font-family:"Comic Sans MS","Chalkboard SE","Trebuchet MS",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:#120d1a;font-family:var(--font);touch-action:none;user-select:none;-webkit-user-select:none}
   #game{position:fixed;inset:0;width:100%;height:100%;display:block;transition:filter 1.2s}
   #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
   #vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,#000 100%);opacity:.1;transition:opacity 1.5s}
@@ -69,6 +75,15 @@
   .portrait{display:none;font-size:15px;color:#b0418a;margin-top:6px}
   @media (orientation:portrait){.portrait{display:block}}
   .card .box{background:linear-gradient(#fff9f2,#ffeefa);border:5px solid #7a4e2d;border-radius:26px;max-width:640px;width:100%;max-height:94vh;overflow:auto;padding:20px 26px;color:#4a2b17;text-align:center;box-shadow:0 10px 0 #0006}
+  body[data-st="3"] #msg,body[data-st="4"] #msg{letter-spacing:1px}
+  body[data-st="3"] #msg .big{color:#d9c9ff;text-shadow:0 0 18px #7a4dff}
+  body[data-st="4"] #msg .big,body[data-st="4"] #caption,body[data-st="4"] .dark h1{font-family:'Nosifer','Creepster',cursive;font-size:clamp(26px,6vw,54px);color:#b6ff8a;text-shadow:0 0 14px #3f6,0 4px 0 #1d3a12}
+  body[data-st="4"] #msg .big{animation:wob 2.2s ease-in-out infinite}
+  body[data-st="4"] #msg{color:#e4ffd8}
+  @keyframes wob{0%,100%{transform:skewX(0) translateY(0)}30%{transform:skewX(-4deg) translateY(2px)}60%{transform:skewX(3deg) translateY(-1px)}}
+  body[data-st="4"] .plaque{background:#1d2a1dcc;color:#b6ff8a;border-color:#4b6a46}
+  body[data-st="3"] .plaque{background:#2a2438cc;color:#e2d6ff;border-color:#5a4a7a}
+  .plain{font-family:"Comic Sans MS","Chalkboard SE","Trebuchet MS",sans-serif}
   .card h1{margin:4px 0 2px;font-size:clamp(30px,6vw,48px);color:#b0418a;text-shadow:2px 2px 0 #ffd1ec}
   .card h2{margin:0 0 12px;font-size:clamp(16px,3vw,22px);color:#7a4e2d;font-weight:normal}
   .card ul{text-align:left;font-size:clamp(15px,2.6vw,19px);line-height:1.45;padding-left:22px;margin:8px 0 14px}
@@ -101,6 +116,7 @@
       <stop offset="0" stop-color="#fff6b8"/><stop offset="1" stop-color="#f2bf2c"/>
     </linearGradient>
     <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6b0" stop-opacity=".9"/><stop offset="1" stop-color="#fff6b0" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gRot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8c6e"/><stop offset="1" stop-color="#47543e"/></linearGradient>
     <radialGradient id="lglow">
       <stop offset="0" stop-color="#fff2a8" stop-opacity=".9"/><stop offset="1" stop-color="#fff2a8" stop-opacity="0"/>
     </radialGradient>
@@ -173,14 +189,17 @@ const ST = [
   {fur:'url(#gRainbow)',stroke:'#4b2f63',mane:['#141414','#2b2236','#0a0a0a'],hoof:'#1d1d1d',snout:'#e9c9f5',earIn:'#2b2236',horn:'#c9c2d9',hornS:'#6d5a85',eye:'sly',blush:0,mouth:'smirk',scale:1},
   {fur:'url(#gCreep)',stroke:'#38443a',mane:['#6c7c65','#9aac8c','#55634f'],hoof:'#2a3128',snout:'#a9b49f',earIn:'#56634f',horn:'#8f8b6e',hornS:'#5a5844',eye:'black',blush:0,mouth:'paci',scale:1},
 ];
-ST[4] = ST[3];
+ST[3].spots = [[-24,-84,7],[18,-66,5],[-40,-64,4],[48,-118,3]];
+ST[4] = Object.assign({}, ST[3], {fur:'url(#gRot)', stroke:'#232c1d', mane:['#3e4a36','#5b6b4c','#2c3527'], snout:'#8d9a7c', hoof:'#14180f', earIn:'#3a2a2a',
+  horn:'#6f6a50', hornS:'#3a382a', mouth:'bone', glow:1, ribs:1, torn:1, drip:1, flies:1, spotC:'#2b3526', scale:1.06,
+  spots:[[-36,-88,11],[26,-58,9],[40,-92,6],[-46,-60,7],[60,-132,5],[34,-120,6],[-18,-50,5],[78,-112,4]]});
 
 const STAGE_TXT = [
   '',
   'Die Babyeinhörner sind gewachsen... ihre Mähnen glitzern seltsam.',
   'Ihr Fell schimmert wie ein Regenbogen... aber die Mähnen sind jetzt <b>schwarz wie die Nacht</b>.',
   'Die Einhörner gucken mit <b>pechschwarzen Augen</b>. Und nuckeln. Nuckel... nuckel...',
-  'Den Einhörnern ist <b>schlecht</b>. Sehr schlecht. Pass auf, wo du hintrittst!',
+  'Den Einhörnern ist <b>schlecht</b>. Überall Flecken und Schleim... und ist das da etwa ein <b>Knochen</b>?',
 ];
 
 const ANOMS = {
@@ -231,11 +250,21 @@ function uniSVG(stage, o = {}) {
   s += `<ellipse cx="60" cy="-122" rx="28" ry="23" transform="rotate(-12 60 -122)" fill="${fur}" stroke="${fs}" stroke-width="2"/>`;
   s += `<ellipse cx="84" cy="-107" rx="17" ry="14" fill="${snout}" stroke="${fs}" stroke-width="2"/>`;
   s += `<ellipse cx="94" cy="-111" rx="2" ry="2.6" fill="#0006"/>`;
+  // Flecken + Rippen
+  if (S.spots) S.spots.forEach(([x, y, r]) => s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${S.spotC || '#56634f'}" opacity=".85"/>`);
+  if (S.ribs) {
+    s += `<ellipse cx="-6" cy="-76" rx="25" ry="17" fill="#1b2317"/><path d="M-27,-90 L13,-90" stroke="#ece4c8" stroke-width="3" stroke-linecap="round"/>`;
+    [-20, -11, -2, 7].forEach(x => s += `<path d="M${x},-89 q-6,13 0,26" stroke="#ece4c8" stroke-width="3.5" fill="none" stroke-linecap="round"/>`);
+    s += `<path d="M14,-50 q2,8 0,14" stroke="#9ad44a" stroke-width="3" fill="none"/><circle cx="14" cy="-34" r="2.8" fill="#9ad44a"/><circle cx="-30" cy="-98" r="5" fill="#9ad44a" opacity=".8"/>`;
+  }
   // Mähne
   [[52,-150,11],[40,-146,14],[32,-132,15],[28,-116,15],[24,-100,14],[22,-86,12],[64,-147,9]]
-    .forEach((b, i) => s += `<circle cx="${b[0]}" cy="${b[1]}" r="${b[2]}" fill="${mane[i % mane.length]}"/>`);
+    .forEach((b, i) => {
+      s += `<circle cx="${b[0]}" cy="${b[1]}" r="${b[2]}" fill="${mane[i % mane.length]}"/>`;
+      if (S.drip && i % 2 === 1) s += `<path d="M${b[0]-4},${b[1]+b[2]-3} q4,12 -2,${20+i*4}" stroke="${mane[0]}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    });
   // Ohr
-  s += `<path d="M46,-138 L47,-165 L61,-142 Z" fill="${fur}" stroke="${fs}" stroke-width="2" stroke-linejoin="round"/><path d="M49.5,-143 L50,-157 L57,-144Z" fill="${S.earIn}"/>`;
+  s += `<path d="${S.torn ? 'M46,-138 L47,-165 L51,-155 L56,-161 L55,-150 L61,-142 Z' : 'M46,-138 L47,-165 L61,-142 Z'}" fill="${fur}" stroke="${fs}" stroke-width="2" stroke-linejoin="round"/><path d="M49.5,-143 L50,-157 L57,-144Z" fill="${S.earIn}"/>`;
   // Horn(er)
   const horn = (dx, rot) => `<g transform="rotate(${rot} ${63+dx} -141)"><path d="M${58+dx},-142 L${70+dx},-190 L${69+dx},-140 Z" fill="${S.horn}" stroke="${S.hornS}" stroke-width="1.5" stroke-linejoin="round"/><path d="M${60+dx},-153 L${69+dx},-156 M${62+dx},-165 L${69.5+dx},-168 M${65+dx},-177 L${70+dx},-179" stroke="${S.hornS}" stroke-width="1.5"/></g>`;
   s += horn(0, 0);
@@ -244,12 +273,16 @@ function uniSVG(stage, o = {}) {
   if (S.eye === 'baby') s += `<circle cx="66" cy="-124" r="9.5" fill="#2d1b3d"/><circle cx="62.5" cy="-127.5" r="3.6" fill="#fff"/><circle cx="69.5" cy="-120" r="1.7" fill="#fff"/><path d="M58,-131 l-5,-4 M61,-133.5 l-3,-6 M65.5,-134.5 l-1,-6" stroke="#2d1b3d" stroke-width="1.8" stroke-linecap="round"/>`;
   else if (S.eye === 'happy') s += `<circle cx="66" cy="-124" r="7.5" fill="#2d1b3d"/><circle cx="63.5" cy="-126.5" r="2.8" fill="#fff"/><circle cx="68.5" cy="-121" r="1.3" fill="#fff"/><path d="M59,-130 l-4,-4 M62,-132 l-2,-5" stroke="#2d1b3d" stroke-width="1.8" stroke-linecap="round"/>`;
   else if (S.eye === 'sly') s += `<ellipse cx="66" cy="-123" rx="8" ry="4.2" fill="#2a0a22"/><circle cx="68" cy="-123" r="1.7" fill="#ff3b6b"/><path d="M55,-131 L76,-127" stroke="#111" stroke-width="3.2" stroke-linecap="round"/>`;
-  else s += `<ellipse cx="66" cy="-123" rx="10" ry="11.5" fill="#020202"/><circle cx="62.5" cy="-127.5" r="${o.glow ? 3 : 1.6}" fill="${o.glow ? '#b6ff8a' : '#ddd'}"/><path d="M56,-110 Q66,-105 76,-110" stroke="#2c3a2a" stroke-width="3" fill="none" opacity=".7"/>`;
+  else s += `<ellipse cx="66" cy="-123" rx="10" ry="11.5" fill="#020202"/><circle cx="62.5" cy="-127.5" r="${o.glow || S.glow ? 3 : 1.6}" fill="${o.glow || S.glow ? '#b6ff8a' : '#ddd'}"/><path d="M56,-110 Q66,-105 76,-110" stroke="#2c3a2a" stroke-width="3" fill="none" opacity=".7"/>`;
   if (S.blush) s += `<ellipse cx="77" cy="-113" rx="6" ry="3.6" fill="#ff9ccc" opacity=".75"/>`;
   // Mund
   if (S.mouth === 'smile') s += `<path d="M86,-99 Q91,-94.5 97,-99" stroke="#a0567a" stroke-width="2" fill="none" stroke-linecap="round"/>`;
   else if (S.mouth === 'smirk') s += `<path d="M84,-99 Q92,-97 99,-104" stroke="#2a0a22" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  else if (S.mouth === 'bone') s += `<path d="M95,-92 q2,9 -1,14" stroke="#a6e05a" stroke-width="3" fill="none"/><circle cx="94" cy="-77" r="3" fill="#a6e05a"/><g transform="rotate(-8 104 -101)" fill="#efe8d0" stroke="#a89f80" stroke-width="1"><circle cx="88" cy="-104" r="4.5"/><circle cx="88" cy="-97" r="4.5"/><circle cx="122" cy="-104" r="4.5"/><circle cx="122" cy="-97" r="4.5"/><rect x="88" y="-103.5" width="34" height="6" stroke="none"/></g>`;
   else s += `<g class="paci"><ellipse cx="99" cy="-100" rx="5" ry="11" fill="#86d6c8" stroke="#3f8a7f" stroke-width="2"/><circle cx="106" cy="-100" r="6" fill="none" stroke="#ff9ec9" stroke-width="3.5"/></g>`;
+  // Fliegen
+  if (S.flies) [[30,-120,48,1.1,1],[0,-90,62,1.7,-1],[70,-100,38,.9,1]].forEach(([fx, fy, R, d, dir]) =>
+    s += `<g><animateTransform attributeName="transform" type="rotate" from="0 ${fx} ${fy}" to="${dir*360} ${fx} ${fy}" dur="${d}s" repeatCount="indefinite"/><circle cx="${fx+R}" cy="${fy}" r="2.6" fill="#111"/><ellipse cx="${fx+R}" cy="${fy-3}" rx="3" ry="1.6" fill="#fff" opacity=".6"/></g>`);
   // Kotze (nur Stufe 4)
   if (o.vomit) s += `<g class="vomit"><ellipse class="puddle" cx="152" cy="-2" rx="36" ry="7" fill="#7fb83c"/><path class="v1" d="M98,-96 Q142,-98 152,-6" stroke="#9ad44a" stroke-width="13" fill="none" stroke-linecap="round"/><path class="v2" d="M98,-96 Q142,-98 152,-6" stroke="#e2f58a" stroke-width="4" stroke-dasharray="3 14" fill="none" stroke-linecap="round"/></g>`;
   return s;
@@ -298,14 +331,20 @@ function playerSVG(stage = 0) {
 }
 
 /* ================= Welt bauen ================= */
-function house(h, P, eyes) {
+const web = (x, y, r, sx = 1) => `<g transform="translate(${x},${y}) scale(${sx},1)" stroke="#e8e8f0" stroke-width="1.2" fill="none" opacity=".55"><path d="M0,0 L${r},0 M0,0 L0,${r} M0,0 L${r*.8},${r*.6} M0,0 L${r*.6},${r*.8} M${r*.4},0 Q${r*.3},${r*.3} 0,${r*.4} M${r*.75},0 Q${r*.55},${r*.55} 0,${r*.75}"/></g>`;
+const bone = (x, y, rot, sc = 1) => `<g transform="translate(${x},${y}) rotate(${rot}) scale(${sc})" fill="#ece4c8" stroke="#a89f80" stroke-width="1"><circle cx="-14" cy="-3.5" r="4.5"/><circle cx="-14" cy="3.5" r="4.5"/><circle cx="14" cy="-3.5" r="4.5"/><circle cx="14" cy="3.5" r="4.5"/><rect x="-14" y="-3" width="28" height="6" stroke="none"/></g>`;
+const skull = (x, y) => `<g transform="translate(${x},${y})"><path d="M-14,-6 a14,14 0 1,1 28,0 l0,6 l-5,0 l0,6 l-18,0 l0,-6 l-5,0z" fill="#ece4c8" stroke="#a89f80" stroke-width="1.5"/><ellipse cx="-6" cy="-6" rx="4.5" ry="5" fill="#1a1a1a"/><ellipse cx="6" cy="-6" rx="4.5" ry="5" fill="#1a1a1a"/><path d="M0,0 l-2,4 l4,0z" fill="#1a1a1a"/><path d="M-4,6 v-3 M0,6 v-3 M4,6 v-3" stroke="#a89f80" stroke-width="1.2"/></g>`;
+const slime = (x, y, r) => `<g opacity=".7"><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.28}" fill="#7fb83c"/><ellipse cx="${x+r*.6}" cy="${y+3}" rx="${r*.45}" ry="${r*.16}" fill="#7fb83c"/><circle cx="${x-r*.3}" cy="${y-2}" r="3" fill="#c6f07a"/><circle cx="${x+r*.2}" cy="${y-1}" r="2" fill="#c6f07a"/></g>`;
+function house(h, P, eyes, stage = 0) {
   const x = h.x, wall = P.walls[h.c % 4];
   let s = `<rect x="${x+30}" y="248" width="16" height="40" fill="${P.roof}"/>`;
   s += `<rect x="${x-70}" y="300" width="140" height="102" fill="${wall}" stroke="#0002" stroke-width="2"/>`;
   s += `<path d="M${x-86},305 L${x},236 L${x+86},305 Z" fill="${P.roof}"/>`;
   s += `<rect x="${x-14}" y="352" width="28" height="50" rx="13" fill="#8a5a3c"/><circle cx="${x+7}" cy="378" r="2.5" fill="#f2c230"/>`;
+  if (stage >= 3) s += `<ellipse cx="${x-38}" cy="388" rx="16" ry="10" fill="#1d241a" opacity=".45"/><ellipse cx="${x+44}" cy="370" rx="10" ry="14" fill="#1d241a" opacity=".35"/><path d="M${x+60},300 l-8,18 l6,8 l-7,16" stroke="#00000066" stroke-width="2" fill="none"/>` + web(x-70, 301, 26) + web(x+70, 301, 26, -1);
   [x-50, x+28].forEach(wx => {
     s += `<rect x="${wx}" y="318" width="22" height="22" rx="3" fill="${P.win}" stroke="#fff" stroke-width="3"/>`;
+    if (stage >= 4) s += `<rect x="${wx-4}" y="324" width="30" height="5" fill="#5a4030" transform="rotate(-20 ${wx+11} 329)"/><rect x="${wx-4}" y="331" width="30" height="5" fill="#4a3426" transform="rotate(15 ${wx+11} 333)"/>`;
     if (eyes) s += `<g class="heye"><ellipse cx="${wx+11}" cy="329" rx="9" ry="7" fill="#fff"/><circle class="pup" data-x="${wx+11}" cx="${wx+11}" cy="329" r="3.6" fill="#111"/></g>`;
   });
   return s;
@@ -327,6 +366,7 @@ function build(stage, a, k) {
   $('skyT').setAttribute('stop-color', P.skyT);
   $('skyB').setAttribute('stop-color', P.skyB);
   $('game').style.filter = P.filter;
+  document.body.dataset.st = Math.min(stage, 4);
   $('vignette').style.opacity = P.vig;
   // Ferne Ebene (Sonne/Mond, Regenbogen, Wolken)
   let far = '';
@@ -346,11 +386,23 @@ function build(stage, a, k) {
 
   let s = `<defs><pattern id="cob" width="48" height="28" patternUnits="userSpaceOnUse"><rect width="48" height="28" fill="${P.path}"/><ellipse cx="12" cy="7" rx="10" ry="5" fill="none" stroke="${P.stone}" stroke-width="2"/><ellipse cx="36" cy="7" rx="10" ry="5" fill="none" stroke="${P.stone}" stroke-width="2"/><ellipse cx="0" cy="21" rx="10" ry="5" fill="none" stroke="${P.stone}" stroke-width="2"/><ellipse cx="24" cy="21" rx="10" ry="5" fill="none" stroke="${P.stone}" stroke-width="2"/><ellipse cx="48" cy="21" rx="10" ry="5" fill="none" stroke="${P.stone}" stroke-width="2"/></pattern></defs>`;
   s += `<rect x="-50" y="398" width="${W+100}" height="100" fill="${P.grass}"/>`;
-  HOUSES.forEach(h => s += house(h, P, a === 'houseEyes'));
+  HOUSES.forEach(h => s += house(h, P, a === 'houseEyes', stage));
   s += `<rect x="-50" y="485" width="${W+100}" height="94" fill="url(#cob)"/>`;
   s += `<rect x="-50" y="483" width="${W+100}" height="5" fill="#0001"/>`;
   s += `<g id="prints"></g>`;
   UX.forEach((x, i) => s += fence(x, NAMES[i]));
+  // Grusel-Deko (fest pro Stufe, also KEINE Anomalie)
+  if (stage >= 3) {
+    UX.forEach(x => s += web(x-146, 404, 34) + web(x+150, 404, 34, -1));
+    [700, 1500, 2100, 2600].forEach(x => s += `<ellipse cx="${x}" cy="${528 + (x%3)*12}" rx="22" ry="6" fill="#00000030"/>`);
+    s += bone(470, 474, 18, .8);
+  }
+  if (stage >= 4) {
+    UX.forEach(x => s += bone(x-70, 474, -12) + bone(x+95, 476, 30, .8) + bone(x+30, 478, 75, .7));
+    s += skull(2330, 470) + `<g transform="translate(2362,476)"><path d="M-12,0 Q0,-18 12,0Z" fill="#ff4fa3"/><path d="M-12,0 L-24,2 L-12,3Z" fill="#d62f86"/><path d="M-2,-10 L1,-22 L4,-10Z" fill="#c9b46a"/></g>` + bone(2300, 478, 5, .9) + bone(2400, 477, -25, .8);
+    s += bone(190, 478, 40, .7) + skull(1840, 472);
+    [[480,520,34],[1130,548,40],[1600,526,30],[2420,544,44],[2790,522,28]].forEach(([x, y, r]) => s += slime(x, y, r));
+  }
   // Startschild "Weide N" + Rückweg-Schild
   s += `<rect x="135" y="380" width="10" height="106" fill="#7a4e2d"/><rect x="72" y="330" width="136" height="80" rx="12" fill="#fff4e0" stroke="#7a4e2d" stroke-width="4"/><text x="140" y="356" text-anchor="middle" font-size="16" fill="#7a4e2d">WEIDE</text><text x="140" y="400" text-anchor="middle" font-size="42" font-weight="bold" fill="#b0418a">${level}</text>`;
   s += `<rect x="30" y="440" width="6" height="46" fill="#7a4e2d"/><path d="M6,420 L66,420 L66,446 L6,446 L-6,433Z" fill="#fff4e0" stroke="#7a4e2d" stroke-width="3"/><text x="32" y="438" text-anchor="middle" font-size="13" fill="#7a4e2d">zurück</text>`;
@@ -362,7 +414,7 @@ function build(stage, a, k) {
     const bx = 254 + i*70;
     s += miniUni(stage, .3, bx, 408) + `<text x="${bx+5}" y="422" text-anchor="middle" font-size="10" fill="#4a2b17">${NAMES[i]}</text>`;
   });
-  s += `<text x="330" y="437" text-anchor="middle" font-size="9.5" fill="#4a2b17">Alles so? → weiter.  Etwas komisch? ← zurück!</text>`;
+  s += `<text class="plain" x="330" y="437" text-anchor="middle" font-size="9.5" fill="#4a2b17">Alles so? → weiter.  Etwas komisch? ← zurück!</text>`;
   // Laternen
   LANTERNS.forEach((x, i) => s += `<g id="lan${i}"><rect x="${x-4}" y="350" width="8" height="136" fill="#4a4a5a"/><circle class="glow" cx="${x}" cy="346" r="80" fill="url(#lglow)" opacity="${P.lamp}"/><rect class="lamp" x="${x-13}" y="330" width="26" height="30" rx="6" fill="#ffe9a8" stroke="#4a4a5a" stroke-width="4"/><path d="M${x-17},331 L${x},316 L${x+17},331Z" fill="#4a4a5a"/></g>`);
   // Torbogen-Schild
@@ -437,7 +489,8 @@ function setAmbience() {
   if (!AU.ctx) return;
   const st = Math.min(mistakes, 4), t = AU.ctx.currentTime;
   AU.droneG.gain.setTargetAtTime([0, 0, .025, .05, .07][st], t, 1.5);
-  AU.windG.gain.setTargetAtTime([.012, .015, .03, .05, .065][st], t, 1.5);
+  AU.windG.gain.setTargetAtTime([.012, .015, .03, .05, .07][st], t, 1.5);
+  AU.step = 0; AU.next = Math.max(AU.next, t + .6);
 }
 function env(g, t, a, peak, dur) {
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -461,30 +514,66 @@ function noise(t, dur, type, f, vol, f2 = null, q = 1, pan = 0) {
   s.start(t, rnd(0, 1)); s.stop(t + dur + .05);
 }
 const MEL = [0,4,7,12, 11,7,4,7, 5,9,12,9, 7,4,2,null, 0,4,7,12, 14,12,11,9, 7,5,4,2, 0,null,null,null];
+const MINOR = {4:3, 9:8, 11:10, 16:15}, DIM = {4:3, 7:6, 9:8, 11:10, 14:13, 16:15};
+// Jede Stufe hat ihren eigenen Klang
+const MUS = [
+  {base:1046.5, beat:.26, wave:'sine', vol:.055, bell:1},                                       // Spieluhr, fröhlich
+  {base:1046.5, beat:.3,  wave:'sine', vol:.05, bell:1, bass:1, pad:1, det:4},                  // + Bass und warme Akkorde
+  {base:523.25, beat:.42, wave:'triangle', vol:.045, map:MINOR, bass:1, det:12, vib:1, skip:.05}, // Moll, eiernd
+  {base:392,    beat:.6,  wave:'sine', vol:.05, map:MINOR, bass:1, det:30, wind:1, tri:1, skip:.25}, // kaputte Spieluhr läuft ab
+  {base:261.6,  beat:.85, wave:'sine', vol:.045, map:DIM, det:45, choir:1, rev:1, skip:.45},      // Geisterchor + rückwärts
+];
+function toneA(f, t, dur, type, vol, att, det = 0) {
+  const C = AU.ctx, o = C.createOscillator(), g = C.createGain(); o.type = type; o.frequency.value = f; o.detune.value = det;
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(AU.master); o.start(t); o.stop(t + dur + .05);
+}
+function swell(f, t, dur, vol, det = 0) { // klingt wie rückwärts abgespielt
+  const C = AU.ctx, o = C.createOscillator(), g = C.createGain(); o.type = 'sine'; o.frequency.value = f; o.detune.value = det;
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur*.85); g.gain.linearRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(AU.master); o.start(t); o.stop(t + dur + .05);
+}
+function choir(f, t, dur, vol) { // "Uuuuh"-Geisterchor
+  const C = AU.ctx, g = C.createGain();
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur*.35); g.gain.linearRampToValueAtTime(.0001, t + dur);
+  const b1 = C.createBiquadFilter(); b1.type = 'bandpass'; b1.frequency.value = 600; b1.Q.value = 4;
+  const b2 = C.createBiquadFilter(); b2.type = 'bandpass'; b2.frequency.value = 1000; b2.Q.value = 5;
+  const l = C.createOscillator(); l.frequency.value = 5; const lg = C.createGain(); lg.gain.value = 8; l.connect(lg);
+  [-10, 0, 10].forEach(d => { const o = C.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f*2; o.detune.value = d; lg.connect(o.detune); o.connect(b1); o.connect(b2); o.start(t); o.stop(t + dur + .1); });
+  b1.connect(g); b2.connect(g); g.connect(AU.master); l.start(t); l.stop(t + dur + .1);
+}
 function scheduler() {
   const C = AU.ctx; if (!C || !AU.music) return;
-  const st = Math.min(mistakes, 4);
-  while (AU.next < C.currentTime + .25) {
-    let n = MEL[AU.step % MEL.length];
-    const beat = .3 * (1 + st*.2);
-    if (n !== null && !(st >= 2 && Math.random() < .08*st)) {
-      if (st >= 3) n = ({4:3, 9:8, 11:10, 16:15})[n] ?? n;
-      const base = st >= 3 ? 523.25 : 1046.5;
-      const f = base * Math.pow(2, n/12);
-      const det = (Math.random()-.5) * st * 22 + (st >= 2 ? Math.sin(C.currentTime*.7)*st*12 : 0);
-      tone(f, AU.next, 1.1, 'sine', .055, null, det);
-      tone(f*2, AU.next, .4, 'triangle', .012, null, det);
-      if (st >= 3 && AU.step % 4 === 0) tone(f*0.707, AU.next, 1.6, 'sine', .02, null, det);
+  const st = Math.min(mistakes, 4), M = MUS[st];
+  while (AU.next < C.currentTime + .3) {
+    const i = AU.step % MEL.length, t = AU.next, ph = i / MEL.length;
+    let n = MEL[i], beat = M.beat;
+    if (M.wind) beat *= 1 + .8*ph;                 // Spieluhr wird langsamer...
+    const fall = M.wind ? -300*ph : 0;            // ...und tiefer
+    if (n !== null && Math.random() >= (M.skip || 0)) {
+      if (M.map) n = M.map[n] ?? n;
+      const f = M.base * Math.pow(2, n/12);
+      const det = (Math.random() - .5) * (M.det || 0) + fall + (M.vib ? Math.sin(t*5)*20 : 0);
+      if (M.rev) swell(f, t, beat*1.6, M.vol*1.3, det);
+      else { tone(f, t, 1.1, M.wave, M.vol, null, det); tone(f*2, t, .4, 'triangle', M.vol*.22, null, det); }
+      if (M.tri && i % 4 === 0) tone(f*Math.SQRT1_2, t, 2, 'sine', .025, null, det);
     }
+    if (M.bell && i % 8 === 0) tone(M.base*4*Math.pow(2, [0,7,4,12][(AU.step/8|0) % 4]/12), t, .9, 'sine', .014);
+    if (M.bass && i % 4 === 0) {
+      const roots = st < 2 ? [130.8, 174.6, 196, 130.8] : [110, 87.3, 98, 82.4];
+      tone(roots[(i/8|0) % 4], t, beat*3.6, st < 2 ? 'triangle' : 'sine', st < 2 ? .05 : .08, null, st >= 3 ? (Math.random()-.5)*40 + fall : 0);
+    }
+    if (M.pad && i % 16 === 0) (i === 0 ? [261.6, 329.6, 392] : [349.2, 440, 523.25]).forEach(f => toneA(f, t, beat*16, 'triangle', .012, 1.2));
+    if (M.choir && i % 8 === 0) [[110,130.8,155.6],[103.8,123.5,146.8],[98,116.5,138.6],[92.5,110,130.8]][(i/8|0) % 4].forEach(f => choir(f, t, beat*8.5, .11));
     AU.step++; AU.next += beat;
   }
   // Herzschlag ab Stufe 4 oder im Finale
-  if ((st >= 4 || mode === 'eaten') && C.currentTime > AU.hb) {
-    const r = mode === 'eaten' ? .7 : 1.1;
-    tone(60, AU.hb, .18, 'sine', .22, 40); tone(55, AU.hb + .22, .18, 'sine', .16, 38);
+  if ((st >= 3 || mode === 'eaten') && C.currentTime > AU.hb) {
+    const r = mode === 'eaten' ? .7 : st >= 4 ? .95 : 1.5, v = st >= 4 || mode === 'eaten' ? 1 : .55;
+    tone(60, AU.hb, .18, 'sine', .22*v, 40); tone(55, AU.hb + .22, .18, 'sine', .16*v, 38);
     AU.hb += r;
   }
-  if (st < 4 && mode !== 'eaten') AU.hb = Math.max(AU.hb, C.currentTime + .5);
+  if (st < 3 && mode !== 'eaten') AU.hb = Math.max(AU.hb, C.currentTime + .5);
 }
 const sfx = {
   step() { const t = AU.ctx && AU.ctx.currentTime; if (!t) return; noise(t, .07, 'bandpass', 1400 + Math.random()*500, .09, null, 2.5); },
@@ -547,7 +636,7 @@ function decide(fwd) {
     if (level >= 8) { transition(`<div class="big">🌈 Weide 8!</div>Da vorne... ist das der <b>Ausgang</b>?`, runWin, true); return; }
     html = `<div class="big">Weide ${level} ✨</div>` + (fwd ? 'Alles normal. Gut aufgepasst!' : 'Richtig umgedreht! Da war wirklich etwas komisch:<div class="small">' + ANOMS[anom] + '</div>');
   } else {
-    mistakes++; level = 0; sfx.bad();
+    mistakes++; level = 0; sfx.bad(); document.body.dataset.st = Math.min(mistakes, 4);
     html = `<div class="big">Oh oh... 😨</div>` + (fwd ? 'Da war etwas anders!<div class="small">' + ANOMS[anom] + '</div>' : 'Eigentlich war alles normal...');
     if (mistakes >= 5) { transition(html + `<div class="small">Die Einhörner schauen dich an. Sie lecken sich die Lippen...</div>`, runEaten, true); return; }
     html += `<div class="small">Zurück zu Weide 0.<br>${STAGE_TXT[mistakes]}</div>`;
@@ -865,6 +954,7 @@ $('startBtn').onclick = () => {
 /* ================= Start ================= */
 $('titleUnis').innerHTML = [0, 1, 2, 3].map(s => `<svg viewBox="-110 -200 260 210" width="92">${uniSVG(s)}</svg>`).join('');
 resize();
+if (document.fonts) ['Griffy', 'Creepster', 'Nosifer'].forEach(f => document.fonts.load(`20px ${f}`));
 build(0, null, 0);
 updateHud();
 requestAnimationFrame(frame);
