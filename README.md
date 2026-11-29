@@ -6,6 +6,6 @@ Ist etwas komisch, dreh um! Schaffst du 8 Weiden hintereinander?
 
 Spielen: einfach `index.html` im Browser öffnen – keine Abhängigkeiten, alle Sounds werden im Browser erzeugt.
 
-**Online spielen:** https://genkigenki.github.io/ostheimunicorns/
+**Online spielen:** https://genkigenki.github.io/ohul/
 
 ![QR-Code](qr-plakat.png)
