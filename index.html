@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ostheim Unicorn Land</title>
+<meta name="description" content="Ein gruselig-süßes Einhorn-Spiel für mutige Kinder. Bist du ein guter Einhornpfleger im Ostheimer Einhornland?">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦄</text></svg>">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#120d1a;font-family:"Comic Sans MS","Chalkboard SE","Trebuchet MS",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+  #game{position:fixed;inset:0;width:100%;height:100%;display:block;transition:filter 1.2s}
+  #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+  #vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,#000 100%);opacity:.1;transition:opacity 1.5s}
+  #dark{position:fixed;inset:0;pointer-events:none;background:#000;opacity:0}
+  .uni{cursor:pointer}
+  .ubob{animation:bob 2.4s ease-in-out infinite}
+  .creep .ubob{animation:sway 3.6s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-5px)}}
+  @keyframes sway{25%{transform:translateY(-2px) rotate(-1.5deg)}75%{transform:translateY(-1px) rotate(1deg)}}
+  .paci{animation:suck .7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes suck{50%{transform:translateX(-2px) scale(.94)}}
+  .bubble{opacity:0;transition:opacity .4s;pointer-events:none}
+  .bubble.on{opacity:1}
+  .vomit .v1{stroke-dasharray:190;stroke-dashoffset:190;opacity:0}
+  .vomit .v2{opacity:0}
+  .vomit .puddle{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.2);transition:opacity 1s,transform 1.4s}
+  .vomit.on .v1{animation:puke 1.7s ease-out}
+  .vomit.on .v2{animation:pukeb 1.7s ease-out}
+  .vomit .puddle.had{opacity:.85;transform:scale(1)}
+  @keyframes puke{0%{opacity:1;stroke-dashoffset:190}35%{stroke-dashoffset:0;opacity:1}80%{opacity:1;stroke-dashoffset:0}100%{opacity:0;stroke-dashoffset:-190}}
+  @keyframes pukeb{0%,20%{opacity:0}35%,80%{opacity:1}100%{opacity:0}}
+  .heye{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+  .heart{animation:heartUp 1.3s ease-out forwards}
+  @keyframes heartUp{to{transform:translateY(-70px);opacity:0}}
+
+  /* HUD */
+  #hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
+  .plaque{background:#fff8eecc;border:3px solid #7a4e2d;border-radius:14px;padding:6px 12px;font-size:20px;color:#4a2b17;box-shadow:0 3px 0 #0004;pointer-events:auto}
+  #hearts{font-size:20px;letter-spacing:2px;margin-top:4px}
+  .btns{display:flex;gap:8px}
+  .rbtn{pointer-events:auto;font-size:22px;width:48px;height:48px;border-radius:50%;border:3px solid #7a4e2d;background:#fff8eecc;cursor:pointer;box-shadow:0 3px 0 #0004}
+  #ctrl{position:fixed;bottom:14px;left:14px;right:14px;display:flex;justify-content:space-between;pointer-events:none;z-index:5}
+  .arrow{pointer-events:auto;width:84px;height:84px;border-radius:24px;border:4px solid #fff;background:#0005;color:#fff;font-size:44px;cursor:pointer;touch-action:none;display:flex;align-items:center;justify-content:center}
+  .arrow:active,.arrow.on{background:#fff4;transform:scale(.95)}
+  #hint{position:fixed;top:78px;left:50%;transform:translateX(-50%);background:#fff8eeee;border:3px solid #7a4e2d;border-radius:16px;padding:8px 16px;font-size:18px;color:#4a2b17;text-align:center;max-width:90vw;transition:opacity .6s;z-index:5;pointer-events:none}
+  #hint.off{opacity:0}
+
+  /* overlays */
+  #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .7s;z-index:8}
+  #fade.on{opacity:1}
+  #msg{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .5s;z-index:9;font-size:clamp(20px,4vw,34px);line-height:1.35}
+  #msg.on{opacity:1}
+  #msg .big{font-size:clamp(34px,8vw,70px);margin-bottom:10px}
+  #msg .small{font-size:clamp(16px,2.6vw,22px);opacity:.85;margin-top:12px}
+  #caption{position:fixed;left:0;right:0;bottom:16%;text-align:center;color:#e8ffe0;font-size:clamp(22px,4.5vw,40px);text-shadow:0 0 12px #3f6,0 2px 4px #000;opacity:0;transition:opacity 1s;z-index:9;pointer-events:none;padding:0 20px}
+  #caption.on{opacity:1}
+  #eyes{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;transition:opacity 2s}
+  #eyes.on{opacity:1}
+  .ep{position:absolute;display:flex;gap:14px;animation:eblink 3s infinite}
+  .ep i{display:block;width:16px;height:10px;border-radius:50%;background:#b6ff8a;box-shadow:0 0 14px 4px #5f3}
+  @keyframes eblink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+
+  .card{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10;padding:16px;background:#0008}
+  .card.hidden{display:none}
+  .portrait{display:none;font-size:15px;color:#b0418a;margin-top:6px}
+  @media (orientation:portrait){.portrait{display:block}}
+  .card .box{background:linear-gradient(#fff9f2,#ffeefa);border:5px solid #7a4e2d;border-radius:26px;max-width:640px;width:100%;max-height:94vh;overflow:auto;padding:20px 26px;color:#4a2b17;text-align:center;box-shadow:0 10px 0 #0006}
+  .card h1{margin:4px 0 2px;font-size:clamp(30px,6vw,48px);color:#b0418a;text-shadow:2px 2px 0 #ffd1ec}
+  .card h2{margin:0 0 12px;font-size:clamp(16px,3vw,22px);color:#7a4e2d;font-weight:normal}
+  .card ul{text-align:left;font-size:clamp(15px,2.6vw,19px);line-height:1.45;padding-left:22px;margin:8px 0 14px}
+  .card li{margin:4px 0}
+  .go{font-family:inherit;font-size:24px;padding:12px 30px;border-radius:40px;border:4px solid #7a4e2d;background:linear-gradient(#ffd1ec,#ff9fd3);color:#4a2b17;cursor:pointer;box-shadow:0 5px 0 #7a4e2d;margin-top:6px}
+  .go:active{transform:translateY(3px);box-shadow:0 2px 0 #7a4e2d}
+  .dark .box{background:linear-gradient(#1c2a1f,#0d140f);color:#d9f5cf;border-color:#4b6a46}
+  .dark h1{color:#b6ff8a;text-shadow:0 0 14px #3f6}
+  .dark h2{color:#9fc59a}
+  .unirow{display:flex;justify-content:center;gap:4px}
+  kbd{background:#fff;border:2px solid #7a4e2d;border-radius:6px;padding:0 6px}
+</style>
+</head>
+<body>
+
+<svg id="game" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop id="skyT" offset="0" stop-color="#9fdcff"/>
+      <stop id="skyB" offset="1" stop-color="#ffd9f2"/>
+    </linearGradient>
+    <linearGradient id="gRainbow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff6b6b"/><stop offset=".2" stop-color="#ffb04d"/><stop offset=".4" stop-color="#ffe45c"/>
+      <stop offset=".6" stop-color="#6fd96f"/><stop offset=".8" stop-color="#5aa9ff"/><stop offset="1" stop-color="#b57dff"/>
+    </linearGradient>
+    <linearGradient id="gCreep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a1ae97"/><stop offset="1" stop-color="#6b7966"/>
+    </linearGradient>
+    <linearGradient id="gHorn" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff6b8"/><stop offset="1" stop-color="#f2bf2c"/>
+    </linearGradient>
+    <radialGradient id="lglow">
+      <stop offset="0" stop-color="#fff2a8" stop-opacity=".9"/><stop offset="1" stop-color="#fff2a8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect id="skyRect" x="0" y="0" width="2000" height="600" fill="url(#skyGrad)"/>
+  <g id="far"></g>
+  <g id="hills"></g>
+  <g id="world"></g>
+</svg>
+<canvas id="fx"></canvas>
+<div id="vignette"></div>
+<div id="dark"></div>
+<div id="eyes"></div>
+
+<div id="hud">
+  <div class="plaque"><div>🦄 Weide <b id="lvl">0</b> / 8</div><div id="hearts"></div></div>
+  <div class="btns"><button class="rbtn" id="helpBtn" title="Hilfe">❓</button><button class="rbtn" id="muteBtn" title="Ton an/aus">🔊</button></div>
+</div>
+<div id="hint">Lauf mit <kbd>←</kbd> <kbd>→</kbd> oder den Pfeilen. Schau dir zuerst den <b>Pflegeplan</b> an!</div>
+<div id="ctrl"><button class="arrow" id="bl" aria-label="zurück">⬅</button><button class="arrow" id="br" aria-label="weiter">➡</button></div>
+
+<div id="fade"></div>
+<div id="msg"></div>
+<div id="caption"></div>
+
+<div class="card" id="titleCard"><div class="box">
+  <div class="unirow" id="titleUnis"></div>
+  <h1>Ostheim Unicorn Land</h1>
+  <h2>Ein Grusel-Spiel für mutige Einhornpfleger</h2>
+  <ul>
+    <li>Du bist <b>Einhornpfleger</b> im Ostheimer Einhornland und läufst die Einhornstraße entlang.</li>
+    <li>Am Anfang steht der <b>📋 Pflegeplan</b>. Dort siehst du, wie alles <b>normal</b> aussieht.</li>
+    <li>Ist alles normal? Dann geh <b>weiter nach rechts ➡</b></li>
+    <li>Ist irgendwas <b>komisch</b>? Dann <b>dreh um und lauf zurück ⬅</b></li>
+    <li>Schaffst du <b>8 Weiden</b> hintereinander, findest du den Ausgang.</li>
+    <li>Aber Vorsicht: Bei jedem Fehler werden die Einhörner ein bisschen <b>dunkler</b>... und <b>hungriger</b>. 🖤</li>
+  </ul>
+  <div class="portrait">📱 Tipp: Handy quer halten, dann ist alles größer!</div>
+  <button class="go" id="startBtn">Los geht's! 🔊</button>
+  <div style="font-size:14px;margin-top:10px;opacity:.7">Mit Ton spielen! Tipp: Klick die Einhörner an, um sie zu streicheln.</div>
+</div></div>
+
+<div class="card hidden" id="endCard"><div class="box" id="endBox"></div></div>
+
+<script>
+'use strict';
+/* ================= Konstanten ================= */
+const W = 3000, GROUND = 478, PY = 556, SPEED = 270;
+const NAMES = ['Glitzerhuf', 'Wölkchen', 'Sternchen'];
+const UX = [760, 1360, 1960], EXTRA_X = 2470;
+const LANTERNS = [560, 1080, 2240, 2700];
+const HOUSES = [{x:230,c:0},{x:640,c:1},{x:1180,c:2},{x:1660,c:3},{x:2200,c:1},{x:2650,c:0}];
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const rnd = (a,b) => a + Math.random()*(b-a);
+
+/* Paletten pro Gruselstufe (0 = süß ... 4 = kotz-gruselig) */
+const PAL = [
+  {skyT:'#9fdcff',skyB:'#ffd9f2',grass:'#a6e89a',grassF:'#93dd86',path:'#f6e6cc',stone:'#e2cba4',hill:'#c4f0b6',hill2:'#b2e7a6',walls:['#ffd1e8','#d6e8ff','#fff1b3','#e3d4ff'],roof:'#ff8fb8',win:'#e8f7ff',lamp:.15,cloud:'#ffffff',sun:'#fff3a0',moon:false,rain:1,filter:'none',vig:.08,flower:['#ff8fc8','#ffd84d','#b48cff','#7fd0ff']},
+  {skyT:'#79c3ff',skyB:'#fff3c4',grass:'#94de85',grassF:'#82d474',path:'#f0dcbc',stone:'#d9be94',hill:'#b5e9a6',hill2:'#a2df94',walls:['#ffc6e3','#c9e0ff','#ffeaa0','#d8c6ff'],roof:'#ff7aa8',win:'#e8f7ff',lamp:.2,cloud:'#ffffff',sun:'#ffe066',moon:false,rain:1,filter:'none',vig:.16,flower:['#ff6fb5','#ffcf33','#a070ff','#59c2ff']},
+  {skyT:'#53398a',skyB:'#ff9466',grass:'#7ca46c',grassF:'#6f9861',path:'#d2b998',stone:'#b39c7e',hill:'#8a7aa8',hill2:'#76689a',walls:['#d8a3c0','#a9b3d6','#d9c48a','#ab9bcf'],roof:'#9a4a77',win:'#ffd76a',lamp:.6,cloud:'#ffb3a0',sun:'#ff6a3d',moon:false,rain:.65,filter:'saturate(.9) brightness(.93)',vig:.36,flower:['#d14b8f','#d9a52a','#7d4fd1','#3d8fc7']},
+  {skyT:'#1f1a33',skyB:'#55495c',grass:'#58705a',grassF:'#4d634f',path:'#8f877a',stone:'#726b60',hill:'#3e3d4f',hill2:'#34333f',walls:['#8b7a84','#737b8c','#8f8a72','#7b7290'],roof:'#4a3a46',win:'#ffd25a',lamp:.85,cloud:'#5d5866',sun:'#dfe9cf',moon:true,rain:.35,filter:'saturate(.68) brightness(.82)',vig:.56,flower:['#8c5a74','#9c8a4a','#6a5a8a','#4a6a7a']},
+  {skyT:'#0b140f',skyB:'#33452f',grass:'#3f5544',grassF:'#364a3b',path:'#6c665d',stone:'#55504a',hill:'#25302a',hill2:'#1e2822',walls:['#6a6168','#5c6270','#6f6b58','#625b70'],roof:'#352a33',win:'#c8ff7a',lamp:.9,cloud:'#3a4438',sun:'#c9f5a0',moon:true,rain:.28,filter:'saturate(.58) brightness(.74) hue-rotate(-8deg)',vig:.72,flower:['#6a4a5a','#7a6a3a','#544a6a','#3a5a5a']},
+];
+
+/* Einhorn-Stufen */
+const ST = [
+  {fur:'#fff8fd',stroke:'#efc3dc',mane:['#ffb3da','#ffd4ec','#ffc4e4'],hoof:'#f6b3cf',snout:'#ffe3f1',earIn:'#ffc1df',horn:'url(#gHorn)',hornS:'#d9a520',eye:'baby',blush:1,mouth:'smile',scale:.72},
+  {fur:'#ffffff',stroke:'#d7d4ee',mane:['#ff5d5d','#ffa64d','#ffe14d','#6cd66c','#4daaff','#b67bff'],hoof:'#c8b5ff',snout:'#ffe9f3',earIn:'#ffc8e2',horn:'url(#gHorn)',hornS:'#d9a520',eye:'happy',blush:1,mouth:'smile',scale:.88},
+  {fur:'url(#gRainbow)',stroke:'#4b2f63',mane:['#141414','#2b2236','#0a0a0a'],hoof:'#1d1d1d',snout:'#e9c9f5',earIn:'#2b2236',horn:'#c9c2d9',hornS:'#6d5a85',eye:'sly',blush:0,mouth:'smirk',scale:1},
+  {fur:'url(#gCreep)',stroke:'#38443a',mane:['#6c7c65','#9aac8c','#55634f'],hoof:'#2a3128',snout:'#a9b49f',earIn:'#56634f',horn:'#8f8b6e',hornS:'#5a5844',eye:'black',blush:0,mouth:'paci',scale:1},
+];
+ST[4] = ST[3];
+
+const STAGE_TXT = [
+  '',
+  'Die Babyeinhörner sind gewachsen... ihre Mähnen glitzern seltsam.',
+  'Ihr Fell schimmert wie ein Regenbogen... aber die Mähnen sind jetzt <b>schwarz wie die Nacht</b>.',
+  'Die Einhörner gucken mit <b>pechschwarzen Augen</b>. Und nuckeln. Nuckel... nuckel...',
+  'Den Einhörnern ist <b>schlecht</b>. Sehr schlecht. Pass auf, wo du hintrittst!',
+];
+
+const ANOMS = {
+  twoHorns:   'Ein Einhorn hatte <b>zwei Hörner</b>!',
+  wrongColor: 'Ein Einhorn hatte die <b>falsche Farbe</b>!',
+  extra:      'Da stand ein <b>viertes Einhorn</b>!',
+  missing:    'Ein Einhorn war <b>verschwunden</b>!',
+  facePlayer: 'Die Einhörner haben dich die ganze Zeit <b>angestarrt</b>!',
+  follower:   'Ein Einhorn ist dir <b>hinterhergeschlichen</b>!',
+  upsideDown: 'Ein Einhorn <b>schwebte kopfüber</b>!',
+  giant:      'Ein Einhorn wurde immer <b>größer</b>!',
+  banner:     'Das Schild über der Straße hing <b>verkehrt herum</b>!',
+  grayRainbow:'Der Regenbogen war <b>grau</b>!',
+  houseEyes:  'In den Fenstern waren <b>Augen</b>!',
+  wilt:       'Die Blumen sind <b>verwelkt</b>, als du vorbeigegangen bist!',
+  hoofprints: 'Hinter dir sind <b>Hufspuren</b> aufgetaucht!',
+  whisper:    'Ein Einhorn hat dir etwas <b>zugeflüstert</b>!',
+  lanterns:   'Die Laternen sind <b>ausgegangen</b>, als du kamst!',
+};
+const WHISPERS = ['Bleib doch hier... für immer...', 'Psst... Pfleger... wir haben Hunger...', 'Komm näher... noch näher...'];
+
+/* ================= Zustand ================= */
+let viewW = 1000, viewH = 600, camX = 0;
+let px = 110, facing = 1, walkPh = 0, stepAcc = 0, moving = 0;
+let level = 0, mistakes = 0, anom = null, anomK = 0, lastAnom = null, firstLoop = true;
+let mode = 'title', busy = false, paused = false;
+let unis = [], flowers = [], lanterns = [], houseEyes = [], lastPrint = 0;
+let whispered = false, flickerT = 0, et = 0, eaters = [], endStep = 0;
+const keys = {l:false, r:false};
+
+/* ================= Einhorn-Zeichnung ================= */
+function uniSVG(stage, o = {}) {
+  const S = ST[Math.min(stage, 4)];
+  const fur = o.fur || S.fur, fs = S.stroke, mane = o.mane || S.mane;
+  const snout = o.fur ? '#d6efff' : S.snout;
+  let s = '';
+  // Schweif
+  mane.forEach((c, i) => {
+    const off = i*4 - mane.length*2;
+    s += `<path d="M-50,-84 C-${86+off},-${92-off} -${98+off},-52 -${80+off},-${18-off}" stroke="${c}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+  });
+  const leg = (x, back) => `<g opacity="${back ? .8 : 1}"><rect x="${x-6}" y="-58" width="13" height="58" rx="6" fill="${fur}" stroke="${fs}" stroke-width="2"/><rect x="${x-6.5}" y="-10" width="14" height="10" rx="3" fill="${S.hoof}"/></g>`;
+  s += leg(-40, 1) + leg(22, 1);
+  s += `<ellipse cx="0" cy="-74" rx="58" ry="34" fill="${fur}" stroke="${fs}" stroke-width="2"/>`;
+  s += leg(-26, 0) + leg(38, 0);
+  // Hals + Kopf
+  s += `<path d="M26,-94 L44,-138 L76,-122 L58,-72 Z" fill="${fur}" stroke="${fs}" stroke-width="2" stroke-linejoin="round"/>`;
+  s += `<ellipse cx="60" cy="-122" rx="28" ry="23" transform="rotate(-12 60 -122)" fill="${fur}" stroke="${fs}" stroke-width="2"/>`;
+  s += `<ellipse cx="84" cy="-107" rx="17" ry="14" fill="${snout}" stroke="${fs}" stroke-width="2"/>`;
+  s += `<ellipse cx="94" cy="-111" rx="2" ry="2.6" fill="#0006"/>`;
+  // Mähne
+  [[52,-150,11],[40,-146,14],[32,-132,15],[28,-116,15],[24,-100,14],[22,-86,12],[64,-147,9]]
+    .forEach((b, i) => s += `<circle cx="${b[0]}" cy="${b[1]}" r="${b[2]}" fill="${mane[i % mane.length]}"/>`);
+  // Ohr
+  s += `<path d="M46,-138 L47,-165 L61,-142 Z" fill="${fur}" stroke="${fs}" stroke-width="2" stroke-linejoin="round"/><path d="M49.5,-143 L50,-157 L57,-144Z" fill="${S.earIn}"/>`;
+  // Horn(er)
+  const horn = (dx, rot) => `<g transform="rotate(${rot} ${63+dx} -141)"><path d="M${58+dx},-142 L${70+dx},-190 L${69+dx},-140 Z" fill="${S.horn}" stroke="${S.hornS}" stroke-width="1.5" stroke-linejoin="round"/><path d="M${60+dx},-153 L${69+dx},-156 M${62+dx},-165 L${69.5+dx},-168 M${65+dx},-177 L${70+dx},-179" stroke="${S.hornS}" stroke-width="1.5"/></g>`;
+  s += horn(0, 0);
+  if (o.horns2) s += horn(-16, -18);
+  // Augen
+  if (S.eye === 'baby') s += `<circle cx="66" cy="-124" r="9.5" fill="#2d1b3d"/><circle cx="62.5" cy="-127.5" r="3.6" fill="#fff"/><circle cx="69.5" cy="-120" r="1.7" fill="#fff"/><path d="M58,-131 l-5,-4 M61,-133.5 l-3,-6 M65.5,-134.5 l-1,-6" stroke="#2d1b3d" stroke-width="1.8" stroke-linecap="round"/>`;
+  else if (S.eye === 'happy') s += `<circle cx="66" cy="-124" r="7.5" fill="#2d1b3d"/><circle cx="63.5" cy="-126.5" r="2.8" fill="#fff"/><circle cx="68.5" cy="-121" r="1.3" fill="#fff"/><path d="M59,-130 l-4,-4 M62,-132 l-2,-5" stroke="#2d1b3d" stroke-width="1.8" stroke-linecap="round"/>`;
+  else if (S.eye === 'sly') s += `<ellipse cx="66" cy="-123" rx="8" ry="4.2" fill="#2a0a22"/><circle cx="68" cy="-123" r="1.7" fill="#ff3b6b"/><path d="M55,-131 L76,-127" stroke="#111" stroke-width="3.2" stroke-linecap="round"/>`;
+  else s += `<ellipse cx="66" cy="-123" rx="10" ry="11.5" fill="#020202"/><circle cx="62.5" cy="-127.5" r="${o.glow ? 3 : 1.6}" fill="${o.glow ? '#b6ff8a' : '#ddd'}"/><path d="M56,-110 Q66,-105 76,-110" stroke="#2c3a2a" stroke-width="3" fill="none" opacity=".7"/>`;
+  if (S.blush) s += `<ellipse cx="77" cy="-113" rx="6" ry="3.6" fill="#ff9ccc" opacity=".75"/>`;
+  // Mund
+  if (S.mouth === 'smile') s += `<path d="M86,-99 Q91,-94.5 97,-99" stroke="#a0567a" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  else if (S.mouth === 'smirk') s += `<path d="M84,-99 Q92,-97 99,-104" stroke="#2a0a22" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  else s += `<g class="paci"><ellipse cx="99" cy="-100" rx="5" ry="11" fill="#86d6c8" stroke="#3f8a7f" stroke-width="2"/><circle cx="106" cy="-100" r="6" fill="none" stroke="#ff9ec9" stroke-width="3.5"/></g>`;
+  // Kotze (nur Stufe 4)
+  if (o.vomit) s += `<g class="vomit"><ellipse class="puddle" cx="152" cy="-2" rx="36" ry="7" fill="#7fb83c"/><path class="v1" d="M98,-96 Q142,-98 152,-6" stroke="#9ad44a" stroke-width="13" fill="none" stroke-linecap="round"/><path class="v2" d="M98,-96 Q142,-98 152,-6" stroke="#e2f58a" stroke-width="4" stroke-dasharray="3 14" fill="none" stroke-linecap="round"/></g>`;
+  return s;
+}
+
+function miniUni(stage, scale, x, y) {
+  return `<g transform="translate(${x},${y}) scale(${scale})">${uniSVG(stage)}</g>`;
+}
+
+/* ================= Spieler (Einhornpfleger) ================= */
+function playerSVG() {
+  const leg = id => `<g id="${id}"><rect x="-6" y="-46" width="12" height="44" rx="5" fill="#2c467a"/><rect x="-8" y="-7" width="19" height="9" rx="4" fill="#5a3b22"/></g>`;
+  return `<g id="player"><ellipse cx="0" cy="2" rx="28" ry="6" fill="#0003"/><g id="pbody"><g id="pflip">
+    ${leg('legB')}
+    <rect x="-10" y="-94" width="10" height="34" rx="5" fill="#ffd166" transform="rotate(12 -5 -92)"/>
+    ${leg('legF')}
+    <rect x="-17" y="-100" width="34" height="42" rx="12" fill="#ffd166"/>
+    <rect x="-19" y="-70" width="38" height="28" rx="9" fill="#3f73d6"/>
+    <rect x="-12" y="-88" width="24" height="22" rx="5" fill="#3f73d6"/>
+    <path d="M-12,-86 L-15,-99 M12,-86 L15,-99" stroke="#3f73d6" stroke-width="4"/>
+    <path d="M-4,-80 c0,-3 4,-3 4,0 c0,-3 4,-3 4,0 c0,3 -4,5 -4,7 c0,-2 -4,-4 -4,-7z" fill="#ff8fc8"/>
+    <circle cx="2" cy="-116" r="17" fill="#ffd9b8"/>
+    <path d="M-15,-116 Q-14,-108 -10,-105 L-12,-118Z" fill="#7a4a2a"/>
+    <path d="M-16,-119 Q2,-142 20,-119 Z" fill="#2fa36b"/>
+    <path d="M14,-122 L33,-118 L14,-116Z" fill="#23885a"/>
+    <path d="M1,-135 L5,-150 L8,-134Z" fill="url(#gHorn)" stroke="#d9a520" stroke-width="1"/>
+    <circle cx="10" cy="-116" r="2.3" fill="#2a1a10"/>
+    <ellipse cx="13" cy="-109" rx="3.5" ry="2" fill="#ff9c9c" opacity=".7"/>
+    <path d="M6,-106 Q10,-103 14,-107" stroke="#7a3a2a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <rect x="6" y="-96" width="10" height="34" rx="5" fill="#ffd166" transform="rotate(-18 11 -94)"/>
+    <path d="M14,-66 L34,-66 L31,-42 L17,-42 Z" fill="#a9bed3" stroke="#6d8296" stroke-width="2"/>
+    <path d="M15,-66 Q24,-82 33,-66" stroke="#6d8296" stroke-width="2" fill="none"/>
+    <path d="M22,-66 L26,-82 L29,-66Z" fill="#ff8a2a"/><path d="M26,-82 l-3,-6 M26,-82 l3,-6" stroke="#3a9a3a" stroke-width="2"/>
+  </g></g></g>`;
+}
+
+/* ================= Welt bauen ================= */
+function house(h, P, eyes) {
+  const x = h.x, wall = P.walls[h.c % 4];
+  let s = `<rect x="${x+30}" y="248" width="16" height="40" fill="${P.roof}"/>`;
+  s += `<rect x="${x-70}" y="300" width="140" height="102" fill="${wall}" stroke="#0002" stroke-width="2"/>`;
+  s += `<path d="M${x-86},305 L${x},236 L${x+86},305 Z" fill="${P.roof}"/>`;
+  s += `<rect x="${x-14}" y="352" width="28" height="50" rx="13" fill="#8a5a3c"/><circle cx="${x+7}" cy="378" r="2.5" fill="#f2c230"/>`;
+  [x-50, x+28].forEach(wx => {
+    s += `<rect x="${wx}" y="318" width="22" height="22" rx="3" fill="${P.win}" stroke="#fff" stroke-width="3"/>`;
+    if (eyes) s += `<g class="heye"><ellipse cx="${wx+11}" cy="329" rx="9" ry="7" fill="#fff"/><circle class="pup" data-x="${wx+11}" cx="${wx+11}" cy="329" r="3.6" fill="#111"/></g>`;
+  });
+  return s;
+}
+
+function fence(ux, name) {
+  let s = '';
+  for (let x = ux-140; x <= ux+140; x += 56) s += `<rect x="${x-4}" y="404" width="9" height="70" rx="3" fill="#b98a5c"/>`;
+  s += `<rect x="${ux-146}" y="418" width="292" height="8" rx="3" fill="#cf9f6d"/><rect x="${ux-146}" y="444" width="292" height="8" rx="3" fill="#cf9f6d"/>`;
+  s += `<rect x="${ux-166}" y="452" width="5" height="34" fill="#7a4e2d"/><rect x="${ux-214}" y="436" width="100" height="24" rx="6" fill="#f6e1c0" stroke="#7a4e2d" stroke-width="2.5"/><text x="${ux-164}" y="453" text-anchor="middle" font-size="13" fill="#4a2b17">${name}</text>`;
+  return s;
+}
+
+function build(stage, a, k) {
+  const P = PAL[Math.min(stage, 4)];
+  const world = $('world');
+  unis = []; flowers = []; lanterns = []; whispered = false; lastPrint = px;
+  // Himmel
+  $('skyT').setAttribute('stop-color', P.skyT);
+  $('skyB').setAttribute('stop-color', P.skyB);
+  $('game').style.filter = P.filter;
+  $('vignette').style.opacity = P.vig;
+  // Ferne Ebene (Sonne/Mond, Regenbogen, Wolken)
+  let far = '';
+  far += P.moon ? `<circle cx="1000" cy="110" r="44" fill="${P.sun}" opacity=".9"/><circle cx="1018" cy="98" r="40" fill="${P.skyT}" opacity=".85"/>`
+                : `<circle cx="1000" cy="110" r="48" fill="${P.sun}"/><circle cx="1000" cy="110" r="70" fill="${P.sun}" opacity=".25"/>`;
+  const rc = a === 'grayRainbow' ? ['#777','#888','#999','#777','#666','#555'] : ['#ff6b6b','#ffb04d','#ffe45c','#6fd96f','#5aa9ff','#b57dff'];
+  const rop = a === 'grayRainbow' ? .95 : P.rain;
+  rc.forEach((c, i) => far += `<path d="M${380+i*11},420 A${280-i*11},${280-i*11} 0 0 1 ${940-i*11},420" stroke="${c}" stroke-width="11" fill="none" opacity="${rop}"/>`);
+  if (a === 'grayRainbow') far += `<path d="M420,300 l0,26 M520,215 l0,34 M800,230 l0,30" stroke="#666" stroke-width="5" stroke-linecap="round"/>`;
+  [[150,90],[520,60],[860,130],[1250,70],[1550,110]].forEach(([cx,cy]) =>
+    far += `<g fill="${P.cloud}" opacity=".9"><ellipse cx="${cx}" cy="${cy}" rx="55" ry="22"/><ellipse cx="${cx+30}" cy="${cy-14}" rx="34" ry="22"/><ellipse cx="${cx-30}" cy="${cy-8}" rx="28" ry="18"/></g>`);
+  $('far').innerHTML = far;
+  // Hügel
+  let hills = '';
+  for (let i = 0; i < 9; i++) hills += `<ellipse cx="${i*320}" cy="${420+(i%2)*14}" rx="260" ry="${110+(i%3)*25}" fill="${i%2 ? P.hill : P.hill2}"/>`;
+  $('hills').innerHTML = hills;
+
+  let s = `<defs><pattern id="cob" width="48" height="28" patternUnits="userSpaceOnUse"><rect width="48" height="28" fill="${P.path}"/><ellipse cx="12" cy="7" rx="10" ry="5" fill="none" stroke="${P.stone}" stroke-width="2"/><ellipse cx="36" cy="7" rx="10" ry="5" fill="none" stroke="${P.stone}" stroke-width="2"/><ellipse cx="0" cy="21" rx="10" ry="5" fill="none" stroke="${P.stone}" stroke-width="2"/><ellipse cx="24" cy="21" rx="10" ry="5" fill="none" stroke="${P.stone}" stroke-width="2"/><ellipse cx="48" cy="21" rx="10" ry="5" fill="none" stroke="${P.stone}" stroke-width="2"/></pattern></defs>`;
+  s += `<rect x="-50" y="398" width="${W+100}" height="100" fill="${P.grass}"/>`;
+  HOUSES.forEach(h => s += house(h, P, a === 'houseEyes'));
+  s += `<rect x="-50" y="485" width="${W+100}" height="94" fill="url(#cob)"/>`;
+  s += `<rect x="-50" y="483" width="${W+100}" height="5" fill="#0001"/>`;
+  s += `<g id="prints"></g>`;
+  UX.forEach((x, i) => s += fence(x, NAMES[i]));
+  // Startschild "Weide N" + Rückweg-Schild
+  s += `<rect x="135" y="380" width="10" height="106" fill="#7a4e2d"/><rect x="72" y="330" width="136" height="80" rx="12" fill="#fff4e0" stroke="#7a4e2d" stroke-width="4"/><text x="140" y="356" text-anchor="middle" font-size="16" fill="#7a4e2d">WEIDE</text><text x="140" y="400" text-anchor="middle" font-size="42" font-weight="bold" fill="#b0418a">${level}</text>`;
+  s += `<rect x="30" y="440" width="6" height="46" fill="#7a4e2d"/><path d="M6,420 L66,420 L66,446 L6,446 L-6,433Z" fill="#fff4e0" stroke="#7a4e2d" stroke-width="3"/><text x="32" y="438" text-anchor="middle" font-size="13" fill="#7a4e2d">zurück</text>`;
+  s += `<rect x="2895" y="420" width="8" height="66" fill="#7a4e2d"/><path d="M2840,392 L2945,392 L2962,412 L2945,432 L2840,432Z" fill="#fff4e0" stroke="#7a4e2d" stroke-width="3"/><text x="2896" y="418" text-anchor="middle" font-size="16" fill="#7a4e2d">weiter →</text>`;
+  // Pflegeplan
+  s += `<rect x="248" y="440" width="8" height="46" fill="#7a4e2d"/><rect x="404" y="440" width="8" height="46" fill="#7a4e2d"/>`;
+  s += `<rect x="220" y="308" width="220" height="142" rx="10" fill="#fffaf0" stroke="#7a4e2d" stroke-width="4"/><text x="330" y="330" text-anchor="middle" font-size="16" font-weight="bold" fill="#7a4e2d">📋 Pflegeplan</text>`;
+  [0,1,2].forEach(i => {
+    const bx = 254 + i*70;
+    s += miniUni(stage, .3, bx, 408) + `<text x="${bx+5}" y="422" text-anchor="middle" font-size="10" fill="#4a2b17">${NAMES[i]}</text>`;
+  });
+  s += `<text x="330" y="437" text-anchor="middle" font-size="9.5" fill="#4a2b17">Alles so? → weiter.  Etwas komisch? ← zurück!</text>`;
+  // Laternen
+  LANTERNS.forEach((x, i) => s += `<g id="lan${i}"><rect x="${x-4}" y="350" width="8" height="136" fill="#4a4a5a"/><circle class="glow" cx="${x}" cy="346" r="80" fill="url(#lglow)" opacity="${P.lamp}"/><rect class="lamp" x="${x-13}" y="330" width="26" height="30" rx="6" fill="#ffe9a8" stroke="#4a4a5a" stroke-width="4"/><path d="M${x-17},331 L${x},316 L${x+17},331Z" fill="#4a4a5a"/></g>`);
+  // Torbogen-Schild
+  s += `<rect x="1576" y="330" width="9" height="160" fill="#8a5a3c"/><rect x="1736" y="330" width="9" height="160" fill="#8a5a3c"/>`;
+  s += `<g id="banner" ${a === 'banner' ? 'transform="rotate(180 1660 342)"' : ''}><rect x="1556" y="320" width="208" height="44" rx="14" fill="#ffe6f4" stroke="#b0418a" stroke-width="4"/><text x="1660" y="340" text-anchor="middle" font-size="13" fill="#b0418a">Willkommen im</text><text x="1660" y="357" text-anchor="middle" font-size="16" font-weight="bold" fill="#b0418a">♥ Ostheimer Einhornland ♥</text></g>`;
+  // Einhörner
+  s += `<g id="unis">`;
+  for (let i = 0; i < 3; i++) {
+    if (a === 'missing' && i === k) continue;
+    const o = {vomit: stage >= 4};
+    if (a === 'twoHorns' && i === k) o.horns2 = 1;
+    if (a === 'wrongColor' && i === k) { o.fur = '#6ec3ff'; o.mane = ['#ff8a00', '#ff6a00', '#ffb000']; }
+    if (a === 'whisper' && i === k) o.say = WHISPERS[Math.floor(Math.random()*WHISPERS.length)];
+    s += uniG(i, UX[i], GROUND, stage, o);
+  }
+  if (a === 'extra') s += uniG(3, EXTRA_X, GROUND, stage, {vomit: stage >= 4});
+  s += `</g><g id="eaters"></g>`;
+  s += playerSVG();
+  // Blumen + Vordergrund
+  s += `<rect x="-50" y="577" width="${W+100}" height="60" fill="${P.grassF}"/>`;
+  for (let i = 0, x = 40; x < W; x += 85, i++) {
+    const c = P.flower[i % 4];
+    s += `<g class="flower" id="fl${i}" transform="translate(${x},600)"><path d="M0,0 L0,-18" stroke="#3a8a3a" stroke-width="3"/><g class="petals" transform="translate(0,-20)">`;
+    for (let p = 0; p < 5; p++) { const an = p*72*Math.PI/180; s += `<circle cx="${(Math.cos(an)*5).toFixed(1)}" cy="${(Math.sin(an)*5).toFixed(1)}" r="4.5" fill="${c}"/>`; }
+    s += `<circle r="3.5" fill="#fff3a0"/></g></g>`;
+    flowers.push({x, i, wilted: false});
+  }
+  world.innerHTML = s;
+  // Referenzen binden
+  unis.forEach(u => {
+    u.el = $('uni' + u.i); u.flip = u.el.querySelector('.uflip'); u.bub = u.el.querySelector('.bubble');
+    u.vom = u.el.querySelector('.vomit'); u.vt = rnd(1.5, 5);
+    if (stage >= 3) u.el.classList.add('creep');
+  });
+  lanterns = LANTERNS.map((x, i) => ({x, g: $('lan'+i).querySelector('.glow'), l: $('lan'+i).querySelector('.lamp'), base: P.lamp}));
+  houseEyes = [...world.querySelectorAll('.pup')].map(e => ({e, x: +e.dataset.x}));
+  flowers.forEach(f => f.el = $('fl' + f.i));
+}
+
+function uniG(i, x, y, stage, o) {
+  const s = ST[Math.min(stage, 4)].scale;
+  unis.push({i, x, y, hx: x, hy: y, face: 1, base: s, o, stage});
+  return `<g class="uni" data-i="${i}" id="uni${i}" transform="translate(${x},${y})"><g class="uflip"><g class="ubob" style="animation-delay:${(-Math.random()*2).toFixed(2)}s">${uniSVG(stage, o)}</g></g>
+    <g class="bubble" transform="translate(30,${Math.round(-215*s)})"><rect x="-110" y="-34" width="220" height="40" rx="14" fill="#fff" stroke="#333" stroke-width="2"/><path d="M-8,5 L0,20 L8,5" fill="#fff" stroke="#333" stroke-width="2"/><text x="0" y="-9" text-anchor="middle" font-size="14" fill="#222">${o.say || ''}</text></g></g>`;
+}
+
+/* ================= Audio (alles synthetisch, keine Dateien) ================= */
+const AU = {ctx: null};
+function audioInit() {
+  if (AU.ctx) { AU.ctx.resume(); return; }
+  const C = AU.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  AU.master = C.createGain(); AU.master.gain.value = AU.muted ? 0 : .55; AU.master.connect(C.destination);
+  const len = C.sampleRate * 2, buf = C.createBuffer(1, len, C.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random()*2 - 1;
+  AU.noise = buf;
+  // Dröhnen
+  AU.droneG = C.createGain(); AU.droneG.gain.value = 0;
+  const lp = C.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 190;
+  [55, 55.7, 82.4].forEach(f => { const o = C.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(lp); o.start(); });
+  lp.connect(AU.droneG); AU.droneG.connect(AU.master);
+  // Wind
+  const ns = C.createBufferSource(); ns.buffer = buf; ns.loop = true;
+  const bp = C.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 500; bp.Q.value = .8;
+  const lfo = C.createOscillator(); lfo.frequency.value = .13; const lg = C.createGain(); lg.gain.value = 300; lfo.connect(lg); lg.connect(bp.frequency); lfo.start();
+  AU.windG = C.createGain(); AU.windG.gain.value = .02;
+  ns.connect(bp); bp.connect(AU.windG); AU.windG.connect(AU.master); ns.start();
+  AU.next = C.currentTime + .2; AU.step = 0; AU.music = true; AU.hb = C.currentTime + 1;
+  setInterval(scheduler, 60);
+  setAmbience();
+}
+function setAmbience() {
+  if (!AU.ctx) return;
+  const st = Math.min(mistakes, 4), t = AU.ctx.currentTime;
+  AU.droneG.gain.setTargetAtTime([0, 0, .025, .05, .07][st], t, 1.5);
+  AU.windG.gain.setTargetAtTime([.012, .015, .03, .05, .065][st], t, 1.5);
+}
+function env(g, t, a, peak, dur) {
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+}
+function tone(f, t, dur, type = 'sine', vol = .1, f2 = null, detune = 0, pan = 0) {
+  const C = AU.ctx; if (!C) return;
+  const o = C.createOscillator(), g = C.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.detune.value = detune;
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  env(g, t, .01, vol, dur); o.connect(g);
+  if (pan && C.createStereoPanner) { const p = C.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(AU.master); } else g.connect(AU.master);
+  o.start(t); o.stop(t + dur + .05);
+}
+function noise(t, dur, type, f, vol, f2 = null, q = 1, pan = 0) {
+  const C = AU.ctx; if (!C) return;
+  const s = C.createBufferSource(); s.buffer = AU.noise; s.playbackRate.value = rnd(.8, 1.2);
+  const fl = C.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t); fl.Q.value = q;
+  if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  const g = C.createGain(); env(g, t, Math.min(.02, dur/4), vol, dur);
+  s.connect(fl); fl.connect(g);
+  if (pan && C.createStereoPanner) { const p = C.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(AU.master); } else g.connect(AU.master);
+  s.start(t, rnd(0, 1)); s.stop(t + dur + .05);
+}
+const MEL = [0,4,7,12, 11,7,4,7, 5,9,12,9, 7,4,2,null, 0,4,7,12, 14,12,11,9, 7,5,4,2, 0,null,null,null];
+function scheduler() {
+  const C = AU.ctx; if (!C || !AU.music) return;
+  const st = Math.min(mistakes, 4);
+  while (AU.next < C.currentTime + .25) {
+    let n = MEL[AU.step % MEL.length];
+    const beat = .3 * (1 + st*.2);
+    if (n !== null && !(st >= 2 && Math.random() < .08*st)) {
+      if (st >= 3) n = ({4:3, 9:8, 11:10, 16:15})[n] ?? n;
+      const base = st >= 3 ? 523.25 : 1046.5;
+      const f = base * Math.pow(2, n/12);
+      const det = (Math.random()-.5) * st * 22 + (st >= 2 ? Math.sin(C.currentTime*.7)*st*12 : 0);
+      tone(f, AU.next, 1.1, 'sine', .055, null, det);
+      tone(f*2, AU.next, .4, 'triangle', .012, null, det);
+      if (st >= 3 && AU.step % 4 === 0) tone(f*0.707, AU.next, 1.6, 'sine', .02, null, det);
+    }
+    AU.step++; AU.next += beat;
+  }
+  // Herzschlag ab Stufe 4 oder im Finale
+  if ((st >= 4 || mode === 'eaten') && C.currentTime > AU.hb) {
+    const r = mode === 'eaten' ? .7 : 1.1;
+    tone(60, AU.hb, .18, 'sine', .22, 40); tone(55, AU.hb + .22, .18, 'sine', .16, 38);
+    AU.hb += r;
+  }
+  if (st < 4 && mode !== 'eaten') AU.hb = Math.max(AU.hb, C.currentTime + .5);
+}
+const sfx = {
+  step() { const t = AU.ctx && AU.ctx.currentTime; if (!t) return; noise(t, .07, 'bandpass', 1400 + Math.random()*500, .09, null, 2.5); },
+  good() { const t = AU.ctx.currentTime; [0, 4, 7, 12].forEach((n, i) => tone(1046*Math.pow(2, n/12), t + i*.1, .5, 'sine', .09)); },
+  bad() { const t = AU.ctx.currentTime; tone(330, t, .9, 'sawtooth', .05, 110, 0); tone(333, t, .9, 'sawtooth', .04, 104, 12); noise(t, 1, 'lowpass', 600, .05, 150); },
+  whisper(pan = 0) {
+    const t = AU.ctx.currentTime;
+    for (let i = 0; i < 6; i++) noise(t + i*.22, .26, 'bandpass', rnd(1200, 3200), .09, rnd(700, 2000), 7, pan);
+  },
+  puke(vol = 1, pan = 0) {
+    if (vol < .05) return; const C = AU.ctx, t = C.currentTime;
+    const o = C.createOscillator(), g = C.createGain(), f = C.createBiquadFilter(), l = C.createOscillator(), lg = C.createGain();
+    o.type = 'square'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(70, t + 1.2);
+    l.frequency.value = 17; lg.gain.value = 45; l.connect(lg); lg.connect(o.frequency);
+    f.type = 'lowpass'; f.frequency.value = 520; env(g, t, .05, .09*vol, 1.3);
+    o.connect(f); f.connect(g); g.connect(AU.master); o.start(t); l.start(t); o.stop(t + 1.4); l.stop(t + 1.4);
+    noise(t + .1, 1.1, 'lowpass', 1500, .16*vol, 250, 1, pan);
+    for (let i = 0; i < 4; i++) noise(t + .9 + i*.12, .1, 'bandpass', 500, .1*vol, null, 3, pan);
+  },
+  munch() { const t = AU.ctx.currentTime; noise(t, .14, 'bandpass', rnd(350, 700), .3, 200, 2); tone(85, t, .15, 'sine', .25, 50); noise(t + .18, .1, 'highpass', 2500, .05); },
+  burp() {
+    const C = AU.ctx, t = C.currentTime, o = C.createOscillator(), g = C.createGain(), f = C.createBiquadFilter(), l = C.createOscillator(), lg = C.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(120, t); o.frequency.linearRampToValueAtTime(85, t + .8);
+    l.frequency.value = 28; lg.gain.value = 18; l.connect(lg); lg.connect(o.frequency);
+    f.type = 'bandpass'; f.frequency.value = 480; f.Q.value = 2; env(g, t, .04, .35, .9);
+    o.connect(f); f.connect(g); g.connect(AU.master); o.start(t); l.start(t); o.stop(t + 1); l.stop(t + 1);
+  },
+  happy() { const t = AU.ctx.currentTime; tone(900, t, .12, 'sine', .1, 1500); tone(1100, t + .14, .14, 'sine', .1, 1800); },
+  grumpy() { const t = AU.ctx.currentTime; tone(150, t, .35, 'square', .05, 110); },
+  nuckel() { const t = AU.ctx.currentTime; for (let i = 0; i < 3; i++) noise(t + i*.18, .1, 'lowpass', 700, .18); },
+  win() { const t = AU.ctx.currentTime; [0,4,7,12,7,12,16,19,24].forEach((n, i) => tone(523*Math.pow(2, n/12), t + i*.13, .6, 'triangle', .08)); },
+};
+
+/* ================= Spielablauf ================= */
+function pickAnom() {
+  if (firstLoop) return null;
+  if (Math.random() < .48) return null;
+  const list = Object.keys(ANOMS).filter(x => x !== lastAnom);
+  return list[Math.floor(Math.random() * list.length)];
+}
+function newLoop() {
+  anom = pickAnom(); anomK = Math.floor(Math.random()*3);
+  if (anom) lastAnom = anom;
+  px = 110; facing = 1;
+  build(mistakes, anom, anomK);
+  updateHud();
+}
+function updateHud() {
+  $('lvl').textContent = level;
+  let h = ''; for (let i = 0; i < 5; i++) h += i < 5 - mistakes ? '💖' : '🖤';
+  $('hearts').textContent = h;
+}
+function decide(fwd) {
+  if (busy || mode !== 'play') return;
+  const correct = fwd ? anom === null : anom !== null;
+  let html;
+  firstLoop = false;
+  if (correct) {
+    level++; sfx.good();
+    if (level >= 8) { transition(`<div class="big">🌈 Weide 8!</div>Da vorne... ist das der <b>Ausgang</b>?`, runWin, true); return; }
+    html = `<div class="big">Weide ${level} ✨</div>` + (fwd ? 'Alles normal. Gut aufgepasst!' : 'Richtig umgedreht! Da war wirklich etwas komisch:<div class="small">' + ANOMS[anom] + '</div>');
+  } else {
+    mistakes++; level = 0; sfx.bad();
+    html = `<div class="big">Oh oh... 😨</div>` + (fwd ? 'Da war etwas anders!<div class="small">' + ANOMS[anom] + '</div>' : 'Eigentlich war alles normal...');
+    if (mistakes >= 5) { transition(html + `<div class="small">Die Einhörner schauen dich an. Sie lecken sich die Lippen...</div>`, runEaten, true); return; }
+    html += `<div class="small">Zurück zu Weide 0.<br>${STAGE_TXT[mistakes]}</div>`;
+  }
+  transition(html, () => { newLoop(); setAmbience(); });
+}
+function transition(html, after, special) {
+  busy = true; keys.l = keys.r = false;
+  $('fade').classList.add('on');
+  setTimeout(() => {
+    $('msg').innerHTML = html; $('msg').classList.add('on');
+    setTimeout(() => {
+      after();
+      $('msg').classList.remove('on');
+      setTimeout(() => { $('fade').classList.remove('on'); if (!special) busy = false; }, 400);
+    }, 2900);
+  }, 750);
+}
+
+/* ---------- Finale: aufgefuttert ---------- */
+function runEaten() {
+  $('hint').classList.add('off');
+  mode = 'eaten'; et = 0; endStep = 0;
+  px = 1500; facing = 1;
+  build(4, null, 0);
+  $('unis').innerHTML = ''; unis = [];
+  // Kamera fixieren
+  camX = clamp(px - viewW/2, 0, W - viewW);
+  let s = '';
+  eaters = [];
+  for (let k = 0; k < 8; k++) {
+    const side = k % 2 ? 1 : -1, row = Math.floor(k/2);
+    const x0 = px + side * (viewW/2 + 160 + row*90);
+    const tx = px + side * (70 + row*48);
+    const y = [PY - 26, PY - 14, PY + 6, PY + 14][row];
+    eaters.push({x: x0, x0, tx, y, side, id: 'eat' + k});
+    s += `<g id="eat${k}" class="creep" transform="translate(${x0},${y})"><g transform="scale(${-side*.95},.95)"><g class="ubob" style="animation-delay:${-k*.4}s">${uniSVG(4, {glow: 1})}</g></g></g>`;
+  }
+  $('eaters').innerHTML = s;
+  // Spieler in die Mitte der Gruppe setzen (zwischen die Reihen)
+  $('eaters').insertBefore($('player'), $('eat4'));
+  AU.music = false;
+  const ey = $('eyes'); ey.innerHTML = '';
+  for (let i = 0; i < 9; i++) ey.innerHTML += `<div class="ep" style="left:${10 + (i*37)%80}%;top:${18 + (i*23)%55}%;animation-delay:${-i*.37}s"><i></i><i></i></div>`;
+  $('vignette').style.opacity = .85;
+}
+function eatenUpdate(dt) {
+  et += dt;
+  const T = 8;
+  eaters.forEach(e => {
+    const p = clamp(et / T, 0, 1), ease = 1 - Math.pow(1 - p, 2);
+    e.x = e.x0 + (e.tx - e.x0) * ease;
+    $(e.id).setAttribute('transform', `translate(${e.x.toFixed(1)},${e.y})`);
+  });
+  $('dark').style.opacity = clamp(et / 11, 0, .9);
+  const cap = $('caption');
+  const at = (time, fn) => { if (endStep === time.i && et >= time.t) { endStep++; fn(); } };
+  at({i:0, t:.8}, () => { cap.innerHTML = 'Die Einhörner haben Hunger...'; cap.classList.add('on'); sfx.whisper(-.5); });
+  at({i:1, t:4}, () => { cap.innerHTML = 'Sie kommen näher... immer näher...'; sfx.whisper(.5); });
+  at({i:2, t:7}, () => { cap.classList.remove('on'); });
+  at({i:3, t:8.6}, () => { $('dark').style.transition = 'opacity 1.2s'; $('eyes').classList.add('on'); });
+  at({i:4, t:10}, () => { cap.innerHTML = 'MAMPF!'; cap.classList.add('on'); sfx.munch(); });
+  at({i:5, t:10.8}, () => { cap.innerHTML = 'MAMPF! SCHMATZ!'; sfx.munch(); setTimeout(sfx.munch, 300); });
+  at({i:6, t:12}, () => { cap.innerHTML = 'Nuckel... nuckel... mampf...'; sfx.munch(); sfx.nuckel(); });
+  at({i:7, t:13.6}, () => { cap.innerHTML = '*BÖÖÖRPS*'; sfx.burp(); });
+  at({i:8, t:15.5}, () => { cap.classList.remove('on'); $('eyes').classList.remove('on'); showEnd(false); });
+}
+
+/* ---------- Gewonnen ---------- */
+function runWin() {
+  $('hint').classList.add('off');
+  mode = 'win';
+  mistakes = 0; build(0, null, 0); setAmbience();
+  AU.music = true; sfx.win();
+  confetti = true;
+  showEnd(true);
+}
+
+function showEnd(won) {
+  const box = $('endBox'), card = $('endCard');
+  if (won) {
+    card.classList.remove('dark');
+    box.innerHTML = `<div class="unirow"><svg viewBox="-110 -200 260 210" width="120">${uniSVG(0)}</svg><svg viewBox="-110 -200 260 210" width="120">${uniSVG(1)}</svg><svg viewBox="-110 -200 260 210" width="120">${uniSVG(0)}</svg></div>
+      <h1>Ausgang gefunden! 🌈</h1><h2>Du bist der allerbeste Einhornpfleger von Ostheim!</h2>
+      <p style="font-size:18px">Du hast ganz genau hingeschaut. Die Einhörner sind wieder süß und flauschig – und sie haben gar keinen Hunger mehr. 🥕💖</p>
+      <button class="go" id="againBtn">Nochmal spielen</button>`;
+  } else {
+    card.classList.add('dark');
+    box.innerHTML = `<div class="unirow"><svg viewBox="-110 -200 260 210" width="120">${uniSVG(3)}</svg><svg viewBox="-110 -200 260 210" width="120">${uniSVG(3, {glow:1})}</svg><svg viewBox="-110 -200 260 210" width="120">${uniSVG(3)}</svg></div>
+      <h1>Aufgefuttert! 🍽️</h1><h2>Die Ostheimer Einhörner hatten zu großen Hunger...</h2>
+      <p style="font-size:18px">Von dir ist nur noch die Pflegermütze übrig. Die Einhörner nuckeln zufrieden und machen ein Bäuerchen.<br><br><b>Tipp:</b> Schau dir den Pflegeplan genau an. Und wenn <i>irgendetwas</i> komisch ist: umdrehen!</p>
+      <button class="go" id="againBtn">Nochmal wagen 🦄</button>`;
+  }
+  card.classList.remove('hidden');
+  $('againBtn').onclick = restart;
+}
+
+function restart() {
+  $('endCard').classList.add('hidden');
+  $('dark').style.transition = ''; $('dark').style.opacity = 0;
+  $('eyes').classList.remove('on');
+  confetti = false;
+  level = 0; mistakes = 0; firstLoop = true; lastAnom = null; busy = false; mode = 'play';
+  AU.music = true;
+  newLoop(); setAmbience();
+  $('hint').classList.remove('off');
+}
+
+/* ---------- Streicheln ---------- */
+function pet(u) {
+  if (!u || mode !== 'play' || busy) return;
+  const st = Math.min(mistakes, 4);
+  let txt, emoji;
+  if (st <= 1) { txt = ['Hihi! Das kitzelt!', 'Mehr kraulen bitte!', 'Ich hab dich lieb!'][Math.floor(Math.random()*3)]; emoji = '💖'; AU.ctx && sfx.happy(); }
+  else if (st === 2) { txt = 'Hmpf. Lass das.'; emoji = '💜'; AU.ctx && sfx.grumpy(); }
+  else { txt = 'Nuckel... nuckel... *starr*'; emoji = '🖤'; AU.ctx && sfx.nuckel(); }
+  if (u.o.say) txt = u.o.say;
+  u.bub.querySelector('text').textContent = txt;
+  u.bub.classList.add('on'); clearTimeout(u.bt); u.bt = setTimeout(() => u.bub.classList.remove('on'), 1800);
+  for (let i = 0; i < 4; i++) {
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    t.setAttribute('x', u.x + rnd(-30, 60)); t.setAttribute('y', u.y - 150*u.base + rnd(-20, 20));
+    t.setAttribute('font-size', 22); t.setAttribute('class', 'heart'); t.style.animationDelay = (i*.12) + 's';
+    t.textContent = emoji; $('world').appendChild(t); setTimeout(() => t.remove(), 1800);
+  }
+}
+
+/* ================= Pro-Frame-Updates ================= */
+function updatePlayer() {
+  const pl = $('player'); if (!pl) return;
+  const sh = mode === 'eaten' ? Math.sin(et*40) * clamp(et/4, 0, 1.5) : 0;
+  pl.setAttribute('transform', `translate(${(px + sh).toFixed(1)},${PY})`);
+  $('pflip').setAttribute('transform', `scale(${facing},1)`);
+  const a = moving ? Math.sin(walkPh) * 26 : 0;
+  $('legF').setAttribute('transform', `rotate(${a.toFixed(1)} 0 -46)`);
+  $('legB').setAttribute('transform', `rotate(${(-a).toFixed(1)} 0 -46)`);
+  $('pbody').setAttribute('transform', `translate(0,${moving ? (-Math.abs(Math.sin(walkPh))*3).toFixed(1) : 0})`);
+  if (mode === 'eaten' && et > 9.5) pl.style.opacity = clamp(1 - (et - 9.5)/1.5, 0, 1); else pl.style.opacity = 1;
+}
+function updateCam() {
+  if (mode !== 'eaten') camX = clamp(px - viewW*.42, 0, W - viewW);
+  $('world').setAttribute('transform', `translate(${-camX.toFixed(1)},0)`);
+  $('hills').setAttribute('transform', `translate(${(-camX*.45).toFixed(1)},0)`);
+  $('far').setAttribute('transform', `translate(${(-camX*.15 - 200).toFixed(1)},0)`);
+}
+function updateUnis(dt) {
+  unis.forEach(u => {
+    let x = u.hx, y = u.hy, face = 1, sc = u.base, sy = 1;
+    const special = anom && u.i === anomK && mode === 'play';
+    if (anom === 'facePlayer' && mode === 'play') face = px < u.x ? -1 : 1;
+    if (special && anom === 'follower') {
+      if (!u.follow && px > u.hx + 60) u.follow = true;
+      if (u.follow) {
+        u.fx = u.fx ?? u.hx; u.fy = u.fy ?? u.hy;
+        const tx = px - facing * 170;
+        u.fx += (tx - u.fx) * Math.min(1, dt * 1.6); u.fy += (PY - 14 - u.fy) * Math.min(1, dt * 2);
+        x = u.fx; y = u.fy; face = px < x ? -1 : 1;
+      }
+    }
+    if (special && anom === 'giant') sc = u.base * (1 + 1.3 * clamp(1 - Math.abs(px - u.hx)/750, 0, 1));
+    if (special && anom === 'upsideDown') { sy = -1; y = u.hy - 250 + Math.sin(performance.now()/500)*8; }
+    if (special && anom === 'whisper' && !whispered && Math.abs(px - u.hx) < 280) {
+      whispered = true; u.bub.classList.add('on'); AU.ctx && sfx.whisper(clamp((u.hx - px)/400, -1, 1));
+      setTimeout(() => u.bub.classList.remove('on'), 3500);
+    }
+    u.x = x; u.y = y;
+    u.el.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)})`);
+    u.flip.setAttribute('transform', `scale(${(face*sc).toFixed(3)},${(sy*sc).toFixed(3)})`);
+    // Kotzen (Stufe 4)
+    if (u.vom && mode === 'play' && !busy && started) {
+      u.vt -= dt;
+      if (u.vt <= 0) {
+        u.vt = rnd(4.5, 8.5);
+        u.vom.classList.remove('on'); void u.vom.getBoundingClientRect(); u.vom.classList.add('on');
+        setTimeout(() => u.vom.querySelector('.puddle').classList.add('had'), 700);
+        AU.ctx && sfx.puke(clamp(1 - Math.abs(px - u.x)/900, 0, 1), clamp((u.x - px)/500, -1, 1));
+      }
+    }
+  });
+}
+function updateAnoms() {
+  if (mode !== 'play') return;
+  const now = performance.now();
+  // Laternen
+  lanterns.forEach(l => {
+    let o = l.base;
+    if (mistakes >= 3 && Math.random() < .03) o *= .3;
+    if (anom === 'lanterns' && Math.abs(px - l.x) < 300) { o = 0; l.l.setAttribute('fill', '#333'); }
+    else l.l.setAttribute('fill', '#ffe9a8');
+    l.g.setAttribute('opacity', o);
+  });
+  // Augen in Fenstern
+  houseEyes.forEach(h => { const dx = clamp((px - h.x)/220, -1, 1)*4; h.e.setAttribute('transform', `translate(${dx.toFixed(1)},${(Math.sin(now/900)).toFixed(1)})`); });
+  // Verwelkende Blumen
+  if (anom === 'wilt') flowers.forEach(f => {
+    if (!f.wilted && px > f.x + 30) {
+      f.wilted = true;
+      const p = f.el.querySelector('.petals');
+      p.setAttribute('transform', 'translate(6,-14) rotate(70)');
+      p.querySelectorAll('circle').forEach(c => c.setAttribute('fill', '#2b2b2b'));
+      f.el.querySelector('path').setAttribute('d', 'M0,0 Q2,-12 7,-14');
+    }
+  });
+  // Hufspuren
+  if (anom === 'hoofprints' && Math.abs(px - lastPrint) > 65) {
+    lastPrint = px;
+    const x = px - facing * 120;
+    if (x > 0 && x < W) {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.innerHTML = `<path d="M${x-9},${PY-8} a7,8 0 1,1 14,0 l-3,0 a4,4 0 1,0 -8,0z" fill="#3a1f3d" opacity=".75"/><path d="M${x+14},${PY+4} a7,8 0 1,1 14,0 l-3,0 a4,4 0 1,0 -8,0z" fill="#3a1f3d" opacity=".75"/>`;
+      $('prints').appendChild(g);
+    }
+  }
+}
+
+/* ================= Partikel (Glitzer / schwarzer Glitter / Konfetti) ================= */
+const cv = $('fx'), cx = cv.getContext('2d');
+let parts = [], confetti = false, dpr = 1;
+function fxStep(dt) {
+  const w = cv.width, h = cv.height, st = Math.min(mistakes, 4);
+  const rate = confetti ? 80 : [6, 6, 3, 9, 13][st];
+  if (Math.random() < rate * dt) {
+    if (confetti) parts.push({x: Math.random()*w, y: -10, vx: rnd(-40, 40)*dpr, vy: rnd(80, 160)*dpr, life: 5, c: `hsl(${Math.random()*360},90%,65%)`, t: 'c', r: rnd(4, 8)*dpr, a: Math.random()*6});
+    else if (st <= 2) parts.push({x: Math.random()*w, y: h*rnd(.2, .95), vx: rnd(-8, 8)*dpr, vy: rnd(-22, -8)*dpr, life: rnd(2, 4), c: st === 2 ? '#c9a2ff' : ['#fff', '#ffd1ec', '#fff3a0', '#cfe9ff'][Math.floor(Math.random()*4)], t: 's', r: rnd(1.5, 3.5)*dpr, a: 0});
+    else parts.push({x: Math.random()*w, y: -10, vx: rnd(-15, 15)*dpr, vy: rnd(25, 60)*dpr, life: 8, c: Math.random() < .7 ? '#050505' : '#9bd46a', t: 'g', r: rnd(1.5, 3)*dpr, a: Math.random()*6});
+  }
+  if (st >= 3 && !confetti && Math.random() < dt * 1.2) parts.push({x: Math.random()*w, y: h*rnd(.75, 1), vx: rnd(-12, 12)*dpr, vy: 0, life: 6, c: st >= 4 ? 'rgba(150,200,120,' : 'rgba(180,170,200,', t: 'f', r: rnd(60, 140)*dpr, a: 0, max: 6});
+  cx.clearRect(0, 0, w, h);
+  parts = parts.filter(p => (p.life -= dt) > 0 && p.y < h + 200);
+  for (const p of parts) {
+    p.x += p.vx*dt; p.y += p.vy*dt; p.a += dt*3;
+    if (p.t === 's') { const tw = .5 + .5*Math.sin(p.a*4 + p.x); cx.globalAlpha = Math.min(1, p.life)*tw; cx.fillStyle = p.c; cx.beginPath(); const r = p.r; cx.moveTo(p.x, p.y - r*2.2); cx.lineTo(p.x + r*.6, p.y - r*.6); cx.lineTo(p.x + r*2.2, p.y); cx.lineTo(p.x + r*.6, p.y + r*.6); cx.lineTo(p.x, p.y + r*2.2); cx.lineTo(p.x - r*.6, p.y + r*.6); cx.lineTo(p.x - r*2.2, p.y); cx.lineTo(p.x - r*.6, p.y - r*.6); cx.fill(); }
+    else if (p.t === 'f') { const al = Math.sin(Math.PI * (1 - p.life/p.max)) * .18; const g = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r); g.addColorStop(0, p.c + al + ')'); g.addColorStop(1, p.c + '0)'); cx.globalAlpha = 1; cx.fillStyle = g; cx.fillRect(p.x - p.r, p.y - p.r, p.r*2, p.r*2); }
+    else { cx.globalAlpha = Math.min(1, p.life); cx.fillStyle = p.c; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillRect(-p.r, -p.r*(p.t === 'c' ? .5 : 1), p.r*2, p.r*(p.t === 'c' ? 1 : 2)); cx.restore(); }
+  }
+  cx.globalAlpha = 1;
+}
+
+/* ================= Hauptschleife ================= */
+let last = performance.now(), started = false;
+function frame(t) {
+  const dt = Math.min(.05, (t - last)/1000); last = t;
+  moving = 0;
+  if (started && !paused) {
+    if (mode === 'play' && !busy) {
+      const dir = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
+      if (dir) {
+        moving = 1; facing = dir; px = clamp(px + dir*SPEED*dt, 0, W); walkPh += dt*11;
+        stepAcc += SPEED*dt; if (stepAcc > 42) { stepAcc = 0; AU.ctx && sfx.step(); }
+        $('hint').classList.add('off');
+      }
+      if (px >= W - 45) decide(true); else if (px <= 10) decide(false);
+    }
+    updateAnoms();
+    if (mode === 'eaten') eatenUpdate(dt);
+    // Flackern ab Stufe 3
+    if (mode === 'play' && mistakes >= 3 && Math.random() < dt*.25 && flickerT <= 0) { flickerT = .12; $('game').style.filter = PAL[Math.min(mistakes, 4)].filter + ' brightness(.45)'; }
+    if (flickerT > 0 && (flickerT -= dt) <= 0) $('game').style.filter = PAL[Math.min(mistakes, 4)].filter;
+    // zufälliges Flüstern ab Stufe 3
+    if (mode === 'play' && mistakes >= 3 && AU.ctx && Math.random() < dt/18) sfx.whisper(rnd(-1, 1));
+  }
+  updatePlayer(); updateCam();
+  if (!paused) updateUnis(dt);
+  fxStep(dt);
+  requestAnimationFrame(frame);
+}
+
+/* ================= Größe / Eingabe ================= */
+function resize() {
+  const ar = innerWidth / innerHeight;
+  viewW = Math.max(640, 600*ar); viewH = viewW / ar;
+  $('game').setAttribute('viewBox', `0 ${600 - viewH} ${viewW} ${viewH}`);
+  const sk = $('skyRect'); sk.setAttribute('y', 600 - viewH - 10); sk.setAttribute('height', viewH + 20); sk.setAttribute('width', viewW + 10);
+  dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = innerWidth*dpr; cv.height = innerHeight*dpr;
+}
+addEventListener('resize', resize);
+const KL = ['ArrowLeft', 'a', 'A'], KR = ['ArrowRight', 'd', 'D'];
+addEventListener('keydown', e => {
+  if (KL.includes(e.key)) { keys.l = true; e.preventDefault(); }
+  if (KR.includes(e.key)) { keys.r = true; e.preventDefault(); }
+  if (e.key === ' ' || e.key === 'e' || e.key === 'E') {
+    e.preventDefault();
+    let best = null, bd = 230; unis.forEach(u => { const d = Math.abs(u.x - px); if (d < bd) { bd = d; best = u; } }); pet(best);
+  }
+});
+addEventListener('keyup', e => { if (KL.includes(e.key)) keys.l = false; if (KR.includes(e.key)) keys.r = false; });
+addEventListener('blur', () => { keys.l = keys.r = false; });
+function holdBtn(el, k) {
+  const on = e => { e.preventDefault(); keys[k] = true; el.classList.add('on'); };
+  const off = () => { keys[k] = false; el.classList.remove('on'); };
+  el.addEventListener('pointerdown', on); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => el.addEventListener(ev, off));
+}
+holdBtn($('bl'), 'l'); holdBtn($('br'), 'r');
+$('game').addEventListener('pointerdown', e => {
+  const g = e.target.closest && e.target.closest('.uni');
+  if (g) pet(unis.find(u => u.el === g));
+});
+$('muteBtn').onclick = () => {
+  AU.muted = !AU.muted; $('muteBtn').textContent = AU.muted ? '🔇' : '🔊';
+  if (AU.master) AU.master.gain.setTargetAtTime(AU.muted ? 0 : .55, AU.ctx.currentTime, .1);
+};
+$('helpBtn').onclick = () => {
+  if (mode !== 'play') return;
+  paused = true; keys.l = keys.r = false;
+  const tc = $('titleCard'); tc.classList.remove('hidden'); $('startBtn').textContent = 'Weiterspielen ▶';
+};
+$('startBtn').onclick = () => {
+  audioInit();
+  $('titleCard').classList.add('hidden');
+  if (!started) { started = true; mode = 'play'; newLoop(); }
+  paused = false;
+};
+
+/* ================= Start ================= */
+$('titleUnis').innerHTML = [0, 1, 2, 3].map(s => `<svg viewBox="-110 -200 260 210" width="92">${uniSVG(s)}</svg>`).join('');
+resize();
+build(0, null, 0);
+updateHud();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
